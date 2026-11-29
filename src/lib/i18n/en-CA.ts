@@ -338,7 +338,8 @@ export const enCA = {
   },
   foods: {
     title: "Foods",
-    placeholder: "Your food list will show here soon.",
+    intro: "Keep a list of the foods you enjoy.",
+    tapToAdd: "Or tap to add common foods",
   },
   profile: {
     title: "Profile",

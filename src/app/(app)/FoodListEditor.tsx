@@ -10,8 +10,60 @@ import { addFoodAction, removeFoodAction, type AddFoodState } from "./food-list-
 
 const t = enCA.foodList;
 
-export function FoodListEditor({ foods, suggestions }: { foods: { id: string; name: string }[]; suggestions: string[] }) {
+export function FoodListEditor({
+  foods,
+  suggestions,
+  chipsFirst = false,
+  tapToAdd = t.tapToAdd,
+}: {
+  foods: { id: string; name: string }[];
+  suggestions: string[];
+  /** Foods (T19) puts the chips before the list; Start puts the list first (DESIGN.md "Screens"). */
+  chipsFirst?: boolean;
+  tapToAdd?: string;
+}) {
   const [state, add, pending] = useActionState<AddFoodState, FormData>(addFoodAction, { round: 0 });
+
+  const list = (
+    <section aria-labelledby="my-foods" className="flex flex-col gap-3">
+      <h2 id="my-foods" className="font-semibold">
+        {t.listTitle(foods.length)}
+      </h2>
+      {foods.length === 0 ? (
+        <p className="text-muted">{t.nothingYet}</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {foods.map((food) => (
+            <li key={food.id}>
+              <form action={removeFoodAction}>
+                <input type="hidden" name="foodId" value={food.id} />
+                <Chip type="submit" variant="selected" label={food.name} />
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+
+  const chips =
+    suggestions.length > 0 ? (
+      <section aria-labelledby="tap-to-add" className="flex flex-col gap-3">
+        <h2 id="tap-to-add" className="font-semibold">
+          {tapToAdd}
+        </h2>
+        <form action={add}>
+          <ul className="flex flex-wrap gap-2">
+            {suggestions.map((name) => (
+              <li key={name}>
+                <Chip type="submit" name="name" value={name} variant="add" label={name} disabled={pending} />
+              </li>
+            ))}
+          </ul>
+        </form>
+      </section>
+    ) : null;
+
   return (
     <div className="flex flex-col gap-6">
       <form key={state.round} action={add} noValidate className="flex flex-col gap-2">
@@ -45,43 +97,8 @@ export function FoodListEditor({ foods, suggestions }: { foods: { id: string; na
           </p>
         )}
       </form>
-
-      <section aria-labelledby="my-foods" className="flex flex-col gap-3">
-        <h2 id="my-foods" className="font-semibold">
-          {t.listTitle(foods.length)}
-        </h2>
-        {foods.length === 0 ? (
-          <p className="text-muted">{t.nothingYet}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {foods.map((food) => (
-              <li key={food.id}>
-                <form action={removeFoodAction}>
-                  <input type="hidden" name="foodId" value={food.id} />
-                  <Chip type="submit" variant="selected" label={food.name} />
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {suggestions.length > 0 ? (
-        <section aria-labelledby="tap-to-add" className="flex flex-col gap-3">
-          <h2 id="tap-to-add" className="font-semibold">
-            {t.tapToAdd}
-          </h2>
-          <form action={add}>
-            <ul className="flex flex-wrap gap-2">
-              {suggestions.map((name) => (
-                <li key={name}>
-                  <Chip type="submit" name="name" value={name} variant="add" label={name} disabled={pending} />
-                </li>
-              ))}
-            </ul>
-          </form>
-        </section>
-      ) : null}
+      {chipsFirst ? chips : list}
+      {chipsFirst ? list : chips}
     </div>
   );
 }
