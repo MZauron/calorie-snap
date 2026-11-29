@@ -409,6 +409,97 @@ export const enCA = {
         "Calorie Snap gives estimates, not medical advice. Check with a doctor before losing weight if you have a health condition or take medication.",
     },
   },
+  yourData: {
+    title: "Your data",
+    text: "Get a copy of what you've logged, or delete your account and everything in it.",
+    textDemo: "These are for your own data. The example isn't in the download. Deleting your account deletes your own data and the example.",
+    download: "Download my data",
+    downloadWait: "You've downloaded your data a few times just now. Please try again in 10 minutes.",
+    downloadFailed: "We couldn't get your data ready. Please try again.",
+    privacy: "Privacy",
+    deleteButton: "Delete my account",
+    deleteAsk: "Delete your account?",
+    deleteAskNote: "This deletes your profile, foods, meals and check-ins for good. It can't be undone. To keep a copy, download your data first.",
+    keep: "Keep my account",
+    deleteConfirm: "Delete for good",
+    deleting: "Deleting…",
+    deleteFailed: "We couldn't delete your account, so it's still here. Please try again.",
+    deleted: "Your account and what you logged are deleted.",
+  },
+  // Draft for the owner's review (T22, Q11). Keep it true: change it in the same PR as anything that changes what is kept or sent.
+  privacy: {
+    title: "Privacy",
+    intro: "Calorie Snap is a private beta for adults. Here's what it keeps, what it sends to other services, and how to get a copy or delete it.",
+    updated: "Last updated November 29, 2026.",
+    backToProfile: "Back to Profile",
+    backToSignIn: "Back to sign in",
+    sections: [
+      {
+        title: "What we keep",
+        lines: [
+          "Your email address, to sign you in.",
+          "Your profile: sex, age and when you entered it, height, start weight and date, how active you are, your goal and your pace.",
+          "Your time zone, so your days start at midnight, and when you confirmed that Calorie Snap is right for you.",
+          "The foods you like.",
+          "Your meals: the name, the time, the calories and macros, the items, your notes, how the meal was added and how sure a photo estimate was.",
+          "Your check-ins (your weight on a day).",
+          "Each time an estimate is asked for: the time, how it went, the AI model and how much it was used. This is for the daily limit and our costs. It has no photo and no food in it.",
+          "If you load the simulated example, its sample meals and check-ins, until you choose Start fresh.",
+        ],
+      },
+      {
+        title: "Why",
+        lines: [
+          "To work out your daily numbers, keep your log and show your progress, and to keep the app working.",
+          "We don't sell your information or use it for ads.",
+          "What you log isn't shown to other people who use the app. The person who runs the beta can reach the database, to keep it working.",
+        ],
+      },
+      {
+        title: "Photos and AI",
+        lines: [
+          "When AI estimates are on, the photo is sent to Anthropic, the company whose AI estimates the meal. If you type a note to correct an estimate, the photo is sent again with your note.",
+          "We don't add your name, email, weight or account to it. Try not to include people, papers or screens in the photo, or personal details in a note.",
+          "Calorie Snap doesn't store the photo. Anthropic may keep what it receives for a limited time, under its own terms.",
+          "You can always add a meal without a photo.",
+        ],
+      },
+      {
+        title: "Services we use",
+        lines: [
+          "Supabase stores your account and what you log, in Canada, and handles sign-in.",
+          "Railway runs the app, in the United States. What you enter and see passes through it.",
+          "Resend sends the email with your sign-in code, so it gets your email address.",
+          "Anthropic makes the AI estimates, as described above.",
+          "Some of this happens outside Canada, including in the United States, where that country's laws apply to it.",
+        ],
+      },
+      {
+        title: "On your device",
+        lines: [
+          "Cookies keep you signed in and, during the beta, remember that you entered the beta password.",
+          "Your browser keeps which meal ideas it has shown you, so they don't repeat. It keeps no photos for Calorie Snap.",
+          "There are no advertising or tracking cookies.",
+        ],
+      },
+      {
+        title: "Your choices",
+        lines: [
+          "You can see and change your profile, foods and meals in the app.",
+          "Download my data, on Profile, gives you a file with your profile, foods, meals and check-ins. Your email address and the record of estimates aren't in the file: ask us if you want them.",
+          "Delete my account, on Profile, deletes your account, everything you logged and the record of estimates from our database right away. We keep your information until then.",
+          "The services above may keep their own records for a time, such as sign-in and email records that can include your email address. Deleting your account doesn't remove those.",
+        ],
+      },
+      {
+        title: "Questions",
+        lines: [
+          "To ask a question, get a correction or make a complaint, contact the person who invited you to the beta.",
+          "You can also contact the Office of the Privacy Commissioner of Canada at priv.gc.ca.",
+        ],
+      },
+    ],
+  },
   tabs: {
     label: "Main",
     today: "Today",

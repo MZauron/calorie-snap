@@ -155,7 +155,7 @@ Read from the prototype's screenshots; take exact values from the canvas if it i
 ## Safety and privacy
 - Eligibility (CS-01), pace cap (CS-04), safe minimum (CS-05), healthy-BMI goal floor (CS-03), Too low days (CS-12), support card (CS-22), no shaming (CS-20). Each has tests that keep it from being weakened.
 - Health information (weight, age, sex, height, meals, notes) is private to its owner, never logged, never sent to the model with an identity.
-- Photos are not kept (Q3). Download my data and Delete my account before the beta; a privacy page written for PIPEDA (and Quebec Law 25 if Quebec users are expected) before launch (Q11).
+- Photos are not kept (Q3). Download my data and Delete my account are on Profile (T22), also while the example is showing; the privacy page is at `/privacy`, linked from sign-in and Profile; a privacy page written for PIPEDA (and Quebec Law 25 if Quebec users are expected) before launch (Q11).
 - Sign-in with an email code; no passwords.
 
 ## Roadmap
