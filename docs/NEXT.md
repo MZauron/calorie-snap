@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** batch A (owner, 2026-11-29): T11, T14, T15, T16, T17. **Batches:** the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
+- **Next:** batch A is done (T11, T14–T17). Proposed batch B: T18 meal ideas, T19 Foods tab, T20 the simulated example. Batches: the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -95,7 +95,7 @@ Estimates are session time (1–2 h each).
   The Calorie deficit card (Last N full days, total, ≈ kg, day chips, the limit line) and Calories this week (bars, limit line, avg, legend) (CS-10, 12).
   Done when: tests cover CS-10a, empty days excluded (Q13), and the week bar colours.
 
-- [ ] **T17 Daily history and day detail** [phone]
+- [x] **T17 Daily history and day detail** [phone] — done 2026-11-29. Daily history shows the last 14 days (from the start date), newest first. The day page uses today's numbers (limit, burn, minimum) for past days too. "A day of another user returns 404": the URL only holds a date, so the page shows only the signed-in person's meals (tested with a second person on the same date); malformed dates, the future and days before the start are 404s. Q18: × and Undo, and "Change this meal" (portion, meal type) for today and the past 7 days; adding a meal to a past day is not built (Q18's Phase 2 part).
   Daily history rows (Under / Over / Too low / Not logged, deficit, ›, the streak badge) and `/progress/day/[date]`: eaten / limit, the safe-minimum box on Too low days, deficit and fat burned, macros with "short", What you ate. Edit or remove a meal there (Q18).
   Done when: tests cover CS-10b, CS-12a, CS-12b; a day of another user returns 404.
 
