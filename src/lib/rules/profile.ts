@@ -56,3 +56,8 @@ export function validateProfile(draft: ProfileDraft, context: { eligibleConfirme
   }
   return decide(errors);
 }
+
+/** CS-13: a check-in's weight, 35–300 kg. */
+export function checkWeighIn(kg: number): Decision {
+  return decide(outside(kg, RANGES.weightKg) ? [{ code: "OUT_OF_RANGE", field: "weightKg" }] : []);
+}

@@ -217,3 +217,7 @@ export function weightSeries(input: { start: Anchor; checkIns: Anchor[]; days: L
   }
   return series;
 }
+
+/** CS-13: Progress asks for a check-in when there is none, or the last is 14 days old or more. Never required. */
+export const CHECK_IN_EVERY_DAYS = 14;
+export const checkInDue = (lastDate: IsoDate | null, today: IsoDate) => lastDate === null || daysBetween(lastDate, today) >= CHECK_IN_EVERY_DAYS;

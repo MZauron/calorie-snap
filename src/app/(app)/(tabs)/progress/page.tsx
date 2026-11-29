@@ -10,18 +10,30 @@ import { computeProgress } from "@/lib/domain/progress-view";
 import { enCA } from "@/lib/i18n/en-CA";
 import { DEFAULT_TIMEZONE } from "@/lib/rules/config";
 import { localDate } from "@/lib/rules/time";
+import { lastWeighIn, lineOfTheDay, weighInRows } from "@/lib/domain/check-ins";
+import { dayStatus } from "@/lib/rules/days";
+import { bmi } from "@/lib/rules/tone";
+import { BmiScale } from "./BmiScale";
+import { CheckInForm } from "./CheckInForm";
+import { Encouragement } from "./Encouragement";
 import { WeightChart } from "./WeightChart";
 
 const t = enCA.progress;
 const f = enCA.format;
 
-// Progress (DESIGN.md "Screens"; CS-11). T14: the tiles, the Weight card and the Projection. T15–T17 add the rest of the page.
+// Progress (DESIGN.md "Screens"; CS-11, 13, 20). T14: tiles, Weight, Projection. T15: Check-in, Plan vs you, encouragement, BMI,
+// Weigh-ins. T16–T17 add the deficit, the week and the daily history.
 export default async function ProgressPage() {
   const user = await requireUser();
   const [stored, profile, checkIns] = await Promise.all([getFullProfile(user.id), getProfile(user.id), listCheckIns(user.id)]);
   const today = localDate(new Date(), profile?.timezone ?? DEFAULT_TIMEZONE);
   const days = stored?.startDate ? await loggedDays(user.id, stored.startDate) : [];
   const v = computeProgress(profileFieldsFrom(stored, today), { today, startDate: stored?.startDate ?? null, checkIns, days });
+  const last = v.state === "ready" ? lastWeighIn(v.start, checkIns, today) : null;
+  const rows = v.state === "ready" ? weighInRows(v.start, checkIns) : [];
+  const lastDay = days.filter((d) => d.date < today).at(-1);
+  const lastDayTooLow =
+    v.state === "ready" && !!lastDay && dayStatus({ date: lastDay.date, eaten: lastDay.eaten, meals: 1 }, { limit: v.numbers.limit, minimum: v.numbers.minimum, today }) === "too_low";
 
   return (
     <>
@@ -91,6 +103,39 @@ export default async function ProgressPage() {
               <p>{t.projectionLine(v.numbers.limit, f.kg(v.goalKg), f.monthDayYear(v.projection.date), v.numbers.effectivePace.toFixed(2))}</p>
             )}
             {v.averageDeficit !== null && v.enoughData ? <p className="text-muted">{t.averageLine(v.averageDeficit)}</p> : null}
+          </Card>
+
+          <Card className="flex flex-col gap-3" data-testid="check-in-card">
+            <h2 className="font-title text-xl font-bold">{t.checkIn}</h2>
+            <p className="text-muted">{last ? t.lastWeighIn(t.ago(last.days), f.monthDay(last.date), last.due) : null}</p>
+            <CheckInForm />
+          </Card>
+
+          <Card className="flex flex-col gap-1" data-testid="plan-vs-you">
+            <h2 className="font-title text-xl font-bold">{t.planVsYou}</h2>
+            <p>{t.planVsYouLine[v.difference.status]}</p>
+          </Card>
+
+          {/* CS-20: no encouragement after a Too low day. */}
+          {lastDayTooLow ? null : <Encouragement first={lineOfTheDay(today, t.encouragement.length)} />}
+
+          {stored?.heightCm ? (
+            <Card>
+              <BmiScale {...bmi(v.estimatedKg, stored.heightCm)} />
+            </Card>
+          ) : null}
+
+          <Card className="flex flex-col gap-2" data-testid="weigh-ins">
+            <h2 className="font-title text-xl font-bold">{t.weighIns(rows.length)}</h2>
+            <ul>
+              {rows.map((row) => (
+                <li key={row.date} className="grid min-h-touch grid-cols-[1fr_5.5rem_5.5rem] items-center gap-3 border-b border-line py-2 last:border-0">
+                  <span>{f.monthDayYear(row.date)}</span>
+                  <span className="text-right font-semibold">{f.kg(row.kg)}</span>
+                  <span className="text-right text-label text-muted">{row.isStart ? t.startLabel : row.change === null ? "" : t.change(row.change)}</span>
+                </li>
+              ))}
+            </ul>
           </Card>
         </>
       )}

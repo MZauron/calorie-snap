@@ -28,3 +28,11 @@ export async function listCheckIns(userId: string): Promise<{ date: IsoDate; kg:
   if (error) throw new Error(`weigh_ins read failed: ${error.code}`);
   return data.map((w) => ({ date: w.measured_on, kg: Number(w.weight_kg) }));
 }
+
+/** CS-13: one real check-in per day; a second on the same day replaces the first. */
+export async function upsertCheckIn(userId: string, date: IsoDate, kg: number): Promise<void> {
+  const { error } = await adminClient()
+    .from("weigh_ins")
+    .upsert({ user_id: userId, measured_on: date, weight_kg: kg, is_demo: false }, { onConflict: "user_id,is_demo,measured_on" });
+  if (error) throw new Error(`weigh_ins upsert failed: ${error.code}`);
+}
