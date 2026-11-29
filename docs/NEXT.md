@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T08–T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
+- **Next:** T09, T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -56,7 +56,7 @@ Estimates are session time (1–2 h each).
   The Start screen exactly as DESIGN.md "Screens": add box, Added line, My food list chips with ×, Or tap to add chips (hiding chosen ones, refilling with the next suggestions), Continue / Save my list, the eligibility checkbox (T05), Just looking? → `/demo` (a placeholder until T20), Skip for now → Profile. Server actions for add/remove (CS-18).
   Done when: tests cover add, duplicate (case-insensitive), empty, list full, remove, and another user's food id being ignored.
 
-- [ ] **T08 Profile and the daily numbers** [phone]
+- [x] **T08 Profile and the daily numbers** [phone] — done 2026-11-29. Only the inputs are stored; the numbers are worked out by `src/lib/domain/profile-view.ts` (rules) in the browser as the person types and on the server from the saved row. Saves queue (one in flight, the latest waiting) and leaving with one pending asks first. Someone who skipped Start gets the eligibility tick in Your goal. The goal is also kept 1 kg under the START weight (the database constraint). Copy written here, not from the prototype: the ⚠ line when the safe minimum binds, the Light and Active lines (DESIGN.md), "You're at your goal weight.".
   Sections 1 About you, 2 Your goal (To lose tile, pace with the cap line, timeline line), 3 Your daily numbers (dark card, deficit line, ⚠ when capped or when the minimum binds), Example data (buttons disabled until T20), the NEDIC card (`tel:` and `https://nedic.ca` links) and the medical line. Numbers update as the person types (the rules run in the browser too; the server re-runs them on save). Save on change with a small "Saved" toast.
   Done when: tests cover each CS-01/03 refusal and that the saved numbers equal `numbers.ts`; the worked cases CS-02a, 04a, 05a, 06a, 07a show on screen as in the prototype.
 
@@ -114,7 +114,7 @@ Estimates are session time (1–2 h each).
 ### Phase 3 · Private beta
 - [ ] **T21 Home Screen install** [desk]. Manifest icons, service worker (offline page only; no offline logging yet), the "Add to Home Screen" hint after the third logged day (iPhone: Share → Add to Home Screen). Done when: installs on an iPhone and an Android phone and opens full screen.
 - [ ] **T22 Privacy and your data** [phone]. A privacy page (what's kept, that photos aren't, the model provider, how to delete; PIPEDA wording reviewed by the owner, Q11), **Download my data** (JSON: profile, foods, meals with items and notes, check-ins; never scan rows' internals), **Delete my account** (asks first; deletes the auth user and every row by cascade). Done when: tests cover the export's contents and that delete leaves no row for that user.
-- [ ] **T23 Production** [laptop]. Production Supabase and Railway environments, the domain (Q12), email sender for codes (Supabase SMTP with a real provider), Anthropic spend limit, error reporting (copy `error-report.ts`). Done when: production `/api/health` is green and an email code signs in on the real domain.
+- [ ] **T23 Production** [laptop]. Railway already has a `production` environment with a service `calorie-snap` (id `5102498b…`), made from the dashboard on 2026-11-29 and **disconnected from the repo** that day: it had no variables, so every merge to `main` failed its build. Reconnect it (or use `web`) once production has its own Supabase project and keys. Production Supabase and Railway environments, the domain (Q12), email sender for codes (Supabase SMTP with a real provider), Anthropic spend limit, error reporting (copy `error-report.ts`). Done when: production `/api/health` is green and an email code signs in on the real domain.
 - [ ] **T24 Beta with 5–10 testers** [desk]. Invite testers (Q11), collect what they stumble on into QUESTIONS.md, watch scan costs per person. Done when: 5 testers logged for a week and the findings are written under "Where we are".
 
 ## Later
