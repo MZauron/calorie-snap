@@ -8,8 +8,8 @@ Read CLAUDE.md + only the docs a task names.
 Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
-- **Built:** T01 scaffold (PR #1), T02 rules (PR #2). In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T01, T02 and T03 can run in parallel as phone sessions. Q1, Q3 and Q8 should be answered before T05 and T11.
+- **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
+- **Next:** T06, then T07–T10 against the local Supabase. Staging (T04) is on hold. Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -41,10 +41,10 @@ Estimates are session time (1–2 h each).
   Staging Supabase project in its own organization (free tier needs a free slot: the owner's two free projects may be taken, see Kindred's T04); email sign-in with code (Q1); migration pushed.
   Railway project `calorie-snap` from this repo (Node 22), env vars from `.env.example`, `SITE_PASSWORD` on staging, `ANTHROPIC_API_KEY` with a monthly spend limit set in the Anthropic console. PR environments on.
   Done when: staging `/api/health` reports the database reachable, and an email code signs in on staging.
-  **Code ready (2026-11-25, PR #4):** Supabase env vars, `src/lib/db/admin.ts`, `/api/health` reports the database, the `SITE_PASSWORD` curtain at `/gate` (`/demo` and `/api` outside it), smoke tests against a local Supabase. Left for the owner: a Supabase project (the two free slots are taken by `lash-staging` and `aquatix-staging`, see Kindred's T04), Railway access to `MZauron/calorie-snap`, an Anthropic spend limit; then Claude pushes the migration, sets the variables and checks "done when".
+  **Code ready (2026-11-25, PR #4):** Supabase env vars, `src/lib/db/admin.ts`, `/api/health` reports the database, the `SITE_PASSWORD` curtain at `/gate` (`/demo` and `/api` outside it), smoke tests against a local Supabase. Left for the owner: a Supabase project (the two free slots are taken by `lash-staging` and `aquatix-staging`, see Kindred's T04), Railway access to `MZauron/calorie-snap`, an Anthropic spend limit; then Claude pushes the migration, sets the variables and checks "done when". When staging exists: paste `supabase/templates/code.html` into the "Magic Link" and "Confirm signup" email templates (code length 6), and check an email code signs in there. **On hold (owner, 2026-11-29):** build locally; create the cloud project when the app needs trying away from the laptop, by T13 at the latest.
 
 ### Phase 1 · The core loop
-- [ ] **T05 Sign in and eligibility** [laptop]
+- [x] **T05 Sign in and eligibility** [laptop] — done 2026-11-29 against the local Supabase (owner's choice: build locally until a staging project exists). "New" = the sign-in created the profile (→ Start, once); otherwise → Today. Continue on Start goes to a Profile placeholder.
   Email → 6-digit code (Supabase email OTP, session in httpOnly cookies via `@supabase/ssr`; copy the code-step rules and rate limits from `../playdate` if attached). First sign-in creates the `profiles` row with the browser's time zone. The eligibility line from Start ("For adults 18+. Not for use during pregnancy or breastfeeding.") becomes a required checkbox on first save (CS-01); `eligible_confirmed_at` is set by a server action.
   Done when: a new user goes sign in → Start; a returning user lands on Today; tests cover the eligibility refusal and that a forged user id in the form is ignored.
 
@@ -62,6 +62,7 @@ Estimates are session time (1–2 h each).
 
 - [ ] **T09 Today** [phone]
   Date and title, ring card (CS-08; over the limit: ring full in amber, "N kcal over"), Macros with the protein tip (CS-06, 09, Q10 wording), Meal suggestions card (button only; the ideas come in T18), Food log rows from `meals` (initial tile colour from the name, meal type · time · P C F, kcal, × with undo toast), + Add food → Scan, the burn footer. Empty state: "Nothing logged yet today. Snap your first meal." with the scan button.
+  Also: update `profiles.timezone` when the browser's zone changes during a long session (T05 only updates it at sign-in).
   Done when: renders empty, with fake meals under the limit and over it; removing a meal updates every number; tests cover CS-08a.
 
 - [ ] **T10 Log manually** [phone]

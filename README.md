@@ -24,6 +24,8 @@ Stack: Next.js on Railway, Supabase (own project), Anthropic API for the photo e
 | `npm run db:types` | Regenerate `src/lib/db/types.ts` from the local database (commit it; CI fails when it drifts) |
 | `npm run test:db` | Database tests in `supabase/tests` against the local Supabase (`db:start` first) |
 
+Local setup: `npm run db:start` (Docker), then copy `.env.example` to `.env.local` and fill it from `npx supabase status -o env` (`API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`), then `npm run dev`. Sign in with any address: the code lands in the local mail catcher at http://127.0.0.1:54624, nothing is sent.
+
 Before every commit: `npm run lint && npm run typecheck && npm test`. Copy `.env.example` to `.env.local` when a task needs variables.
 
 To try it from a phone on the same Wi-Fi: set `DEV_ORIGINS` in `.env.local` to the laptop's address (`ipconfig getifaddr en0`), then run `npx next dev -H 0.0.0.0`.

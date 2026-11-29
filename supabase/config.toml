@@ -42,12 +42,25 @@ additional_redirect_urls = ["http://localhost:3000"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 
-# Q1 default: email + 6-digit code. T05 adds the email template that shows the code.
+# Q1 default: email + 6-digit code. The templates show the code instead of a link; a hosted project needs the same pasted in its
+# dashboard (Authentication → Email Templates, "Magic Link" and "Confirm signup").
 [auth.email]
 enable_signup = true
 enable_confirmations = false
 otp_length = 6
 otp_expiry = 600
+
+[auth.email.template.magic_link]
+subject = "Your Calorie Snap code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.confirmation]
+subject = "Your Calorie Snap code"
+content_path = "./supabase/templates/code.html"
+
+# LOCAL ONLY: nothing leaves the laptop (the mail catcher), and the smoke test signs up on every run.
+[auth.rate_limit]
+email_sent = 100
 
 [analytics]
 enabled = false

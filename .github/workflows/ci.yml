@@ -35,8 +35,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Start the local Supabase (the health check reads the database)
-        run: npx supabase start -x imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Start the local Supabase (health reads the database; sign-in codes land in the mail catcher)
+        run: npx supabase start -x imgproxy,studio,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
       - name: Install WebKit for Playwright
         run: npx playwright install --with-deps webkit
       - run: npm run test:smoke
