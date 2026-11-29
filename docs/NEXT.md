@@ -91,7 +91,7 @@ Estimates are session time (1–2 h each).
   Check-in card (CS-13; the "2 weeks ago" line), Plan vs you, the encouragement card with ↻ (Q19 lines, CS-20), BMI scale (CS-20), Weigh-ins list with changes and "Start". A new check-in re-runs the daily numbers (CS-02 uses it).
   Done when: tests cover one-per-day replacement, range refusal, the numbers changing after a check-in (CS-02b), and the banned-words test passing over all new copy.
 
-- [ ] **T16 Calorie deficit and the week** [phone]
+- [x] **T16 Calorie deficit and the week** [phone] — done 2026-11-29. Today's chip shows where the day ends at the limit (burn − limit, the prototype's −550), dashed; other chips show each day's deficit, "+N" when over the burn, "—" when not logged. "Calories this week" = the 7 days ending today (T02's reading); its average counts logged days only.
   The Calorie deficit card (Last N full days, total, ≈ kg, day chips, the limit line) and Calories this week (bars, limit line, avg, legend) (CS-10, 12).
   Done when: tests cover CS-10a, empty days excluded (Q13), and the week bar colours.
 

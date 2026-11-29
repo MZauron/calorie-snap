@@ -16,13 +16,16 @@ import { bmi } from "@/lib/rules/tone";
 import { BmiScale } from "./BmiScale";
 import { CheckInForm } from "./CheckInForm";
 import { Encouragement } from "./Encouragement";
+import { computeWeek } from "@/lib/domain/week-view";
+import { DeficitCard } from "./DeficitCard";
+import { WeekBars } from "./WeekBars";
 import { WeightChart } from "./WeightChart";
 
 const t = enCA.progress;
 const f = enCA.format;
 
 // Progress (DESIGN.md "Screens"; CS-11, 13, 20). T14: tiles, Weight, Projection. T15: Check-in, Plan vs you, encouragement, BMI,
-// Weigh-ins. T16–T17 add the deficit, the week and the daily history.
+// Weigh-ins. T16: Calorie deficit and Calories this week. T17 adds the daily history.
 export default async function ProgressPage() {
   const user = await requireUser();
   const [stored, profile, checkIns] = await Promise.all([getFullProfile(user.id), getProfile(user.id), listCheckIns(user.id)]);
@@ -31,6 +34,7 @@ export default async function ProgressPage() {
   const v = computeProgress(profileFieldsFrom(stored, today), { today, startDate: stored?.startDate ?? null, checkIns, days });
   const last = v.state === "ready" ? lastWeighIn(v.start, checkIns, today) : null;
   const rows = v.state === "ready" ? weighInRows(v.start, checkIns) : [];
+  const week = v.state === "ready" ? computeWeek({ burn: v.numbers.burn, limit: v.numbers.limit, days, today }) : null;
   const lastDay = days.filter((d) => d.date < today).at(-1);
   const lastDayTooLow =
     v.state === "ready" && !!lastDay && dayStatus({ date: lastDay.date, eaten: lastDay.eaten, meals: 1 }, { limit: v.numbers.limit, minimum: v.numbers.minimum, today }) === "too_low";
@@ -124,6 +128,9 @@ export default async function ProgressPage() {
               <BmiScale {...bmi(v.estimatedKg, stored.heightCm)} />
             </Card>
           ) : null}
+
+          <DeficitCard week={week!} burn={v.numbers.burn} deficit={v.numbers.deficit} pace={v.numbers.effectivePace} />
+          <WeekBars week={week!} />
 
           <Card className="flex flex-col gap-2" data-testid="weigh-ins">
             <h2 className="font-title text-xl font-bold">{t.weighIns(rows.length)}</h2>
