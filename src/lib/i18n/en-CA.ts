@@ -202,6 +202,28 @@ export const enCA = {
     weighIns: (count: number) => `Weigh-ins (${count} ${count === 1 ? "entry" : "entries"})`,
     startLabel: "Start",
     change: (kg: number) => (kg === 0 ? "no change" : `${kg > 0 ? "+" : "−"}${Math.abs(kg).toFixed(1)} kg`),
+    deficit: "Calorie deficit",
+    vsMaintenance: (burn: string) => `vs ${burn} kcal maintenance`,
+    lastFullDays: (count: number) => (count === 1 ? "Last full day" : `Last ${count} full days`),
+    totalDeficit: (kcal: string) => `${kcal} kcal total deficit`,
+    equals: (kg: string) => `Equals about ${kg} kg of fat lost (7,700 kcal ≈ 1 kg)`,
+    noFullDays: "No full days logged in the last week yet.",
+    limitLine: (limit: number, deficit: number, pace: string) =>
+      `Eating to your ${limit} kcal limit every day is a ${deficit} kcal daily deficit, about ${pace} kg a week.`,
+    chipValue: (deficit: number) => (deficit >= 0 ? `−${deficit}` : `+${-deficit}`),
+    chipLabel: {
+      day: (day: string, deficit: number) => (deficit >= 0 ? `${day}: ${deficit} kcal deficit` : `${day}: ${-deficit} kcal over what you burn`),
+      notLogged: (day: string) => `${day}: not logged`,
+      today: (kcal: number) => `Today: about ${kcal} kcal deficit if you eat to your limit`,
+    },
+    weekdayLetters: ["S", "M", "T", "W", "T", "F", "S"],
+    weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    week: "Calories this week",
+    average: (kcal: number) => `avg ${kcal}/day`,
+    legendUnder: "Under limit",
+    legendOver: "Over limit",
+    legendLimit: "Daily limit",
+    barLabel: (day: string, kcal: number | null) => (kcal === null ? `${day}: not logged` : `${day}: ${kcal} kcal`),
     chartSummary: (from: string, to: string, startKg: string, goalKg: string, now: string, checkIns: string, keepGoing: string | null) =>
       `Weight chart from ${from} to ${to}. Plan: ${startKg} down to ${goalKg}. Your estimated weight today: ${now}.` +
       (checkIns ? ` Check-ins: ${checkIns}.` : "") +
