@@ -33,6 +33,14 @@ export const enCA = {
     tagline: "Snap your plate, see what's left today.",
     comingSoon: "We're getting things ready. Check back soon.",
   },
+  gate: {
+    title: "Calorie Snap is being tested",
+    note: "Enter the password you were given to continue.",
+    label: "Password",
+    submit: "Continue",
+    wrong: "That password isn't right.",
+    tooMany: "Too many tries. Please wait a few minutes and try again.",
+  },
   /** The copy for each rule's error code (DESIGN.md "Rules"). */
   errors: {
     NOT_ELIGIBLE: "Please confirm you're 18 or older and not pregnant or breastfeeding.",
