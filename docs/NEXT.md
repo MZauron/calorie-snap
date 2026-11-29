@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T06, then T07–T10 against the local Supabase. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
+- **Next:** T07–T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -48,7 +48,7 @@ Estimates are session time (1–2 h each).
   Email → 6-digit code (Supabase email OTP, session in httpOnly cookies via `@supabase/ssr`; copy the code-step rules and rate limits from `../playdate` if attached). First sign-in creates the `profiles` row with the browser's time zone. The eligibility line from Start ("For adults 18+. Not for use during pregnancy or breastfeeding.") becomes a required checkbox on first save (CS-01); `eligible_confirmed_at` is set by a server action.
   Done when: a new user goes sign in → Start; a returning user lands on Today; tests cover the eligibility refusal and that a forged user id in the form is ignored.
 
-- [ ] **T06 Layout and components** [phone]
+- [x] **T06 Layout and components** [phone] — done 2026-11-29. The bottom bar shows on Today, Progress, Foods and Profile; Start and Scan are full screens without it. `/preview` shows in development and on staging (behind `SITE_PASSWORD`), never on a production build without the curtain. Tab order is checked from the page (WebKit's Tab skips links by default).
   Components in `src/components`: Card, Button (main/secondary/dark), Chip (add/selected/dashed), Segmented, NumberedSection, Ring, MacroBar, Tile, Row (initial tile, two lines, value, ×), Toast, BottomBar (Today, Progress, raised Scan, Foods, Profile), DarkScreen (for Scan). Routes for the tabs with placeholders.
   Done when: component tests for each; a `/preview` page (behind `SITE_PASSWORD`, dev only) shows them all; works at 375 px with 44 px touch targets; the Scan button is reachable by keyboard and screen reader ("Snap your food").
 
