@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { png } from "../support/png";
-import { seedProfile, signIn, sidewaysOverflow, smallTargets } from "./helpers";
+import { seedProfile, signIn, sidewaysOverflow, smallTargets, sql } from "./helpers";
 
 /** 40×40 → the pizza, 41×40 → a bowl, 42×40 → a low-confidence salad, 43×40 → no food (src/lib/integrations/vision/fake.ts). */
 const upload = (page: Page, width: number) =>
@@ -58,16 +58,40 @@ test("Scan: no food, low confidence, then the pizza corrected item by item and a
   // Portion 1.25×: 790 × 0.75 × 1.25 + 50 = 791.
   await card.getByRole("button", { name: "Increase portion" }).click();
   await expect(kcal).toContainText("791");
-  // Anything else goes to the model (the fake makes every item 10% smaller): (504 + 108 + 99) × 0.9375 + 50 = 717.
+  // Anything else goes to the model with the photo (the fake makes its items 10% smaller); the oil and the bread stay:
+  // (432 + 36 + 120 + 110) × 0.9375 + 50 = 704.
   await card.getByLabel("Your note").fill("no crust");
   await card.getByRole("button", { name: "Apply note" }).click();
   await expect(card).toContainText("Updated from your note");
-  await expect(kcal).toContainText("717");
+  await expect(kcal).toContainText("704");
+
+  // Each note the model reads counts as a scan (Q8): three photos and one note.
+  expect(await sql(`select count(*)::int as n from scans s join auth.users u on u.id = s.user_id where u.email = $1`, [email])).toEqual([{ n: 4 }]);
 
   await card.getByText("Dinner", { exact: true }).click();
   await card.getByRole("button", { name: "Add to today" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole("button", { name: "Remove Margherita pizza, 2 slices" })).toBeVisible();
   await expect(page.getByText(/^Dinner · /)).toBeVisible();
-  await expect(page.getByRole("img", { name: `${2220 - 717} kcal left` })).toBeVisible();
+  await expect(page.getByRole("img", { name: `${2220 - 704} kcal left` })).toBeVisible();
+});
+
+test("Scan: a photo over 1 MB goes through; one too big to send says so and offers Add it manually", async ({ page, request }) => {
+  const email = `scan-${randomUUID().slice(0, 8)}@example.test`;
+  await signIn(page, request, email);
+  await expect(page).toHaveURL(/\/start$/);
+  await seedProfile(email);
+  await page.goto("/scan");
+  // Not a real image, so the browser can't shrink it and sends it as it is.
+  const big = (mb: number) => page.getByTestId("upload-input").setInputFiles({ name: "big.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(mb * 1024 * 1024, 7) });
+  const scans = () => sql(`select outcome from scans s join auth.users u on u.id = s.user_id where u.email = $1`, [email]);
+
+  await big(3);
+  await expect.poll(async () => (await scans()).length).toBe(1);
+  expect((await scans())[0]).not.toEqual({ outcome: "failed" });
+  await page.goto("/scan");
+  await big(8);
+  await expect(page.getByRole("link", { name: "Add it manually" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retake" })).toBeVisible();
+  expect(await scans()).toHaveLength(1);
 });

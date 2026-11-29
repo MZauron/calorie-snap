@@ -77,6 +77,8 @@ Estimates are session time (1–2 h each).
   `integrations/vision/live.ts` with the Anthropic SDK: the photo as an image block, a system prompt asking for JSON matching the zod schema (items with Canadian-style portions, a swap when a common confusion exists, a confidence), temperature 0, a 20 s timeout and one retry; errors map to `ESTIMATE_FAILED` with the Add it manually fallback. `integrations/ai/live.ts` for note re-estimates. Record model, input/output tokens on `scans`.
   Run 20 test photos (a folder `tests/photos/`, not committed if personal; list what they are in `tests/photos/README.md`) through two model tiers and write a table in the PR: name match, kcal error vs your own estimate, seconds, cost per scan. You choose the model (Q8).
   Done when: the live path works on staging from a phone; the table is in the PR; `ANTHROPIC_MODEL` is set on staging.
+  **Status (2026-11-29):** the code is in the T12 PR, tested against a stand-in API only. Left, in order: the owner's key with a monthly spend limit (`scripts/set-anthropic-key.sh`), the 20 photos (`tests/photos/README.md`), `npm run compare:photos -- --run`, the table in the PR, the owner's model (Q8). Merge first, and only then set `ANTHROPIC_MODEL`, `VISION_MODE=live` and `AI_MODE=live` on staging together (before the merge, "live" is a stub that fails every photo; after it, the app won't start in live mode without the key and the model). Then the check from a phone. PR environments share staging's variables.
+  Build decisions: no `temperature: 0` (the current models refuse it); a note re-estimate sends the photo again with the note, never the items (CLAUDE.md "Privacy"), so it replaces what came from the photo, undoing earlier × and Swap, and keeps what the person added; it counts towards `SCANS_PER_DAY` (both for the owner to confirm). Live meal ideas aren't part of T12: `liveIdeasAi` still falls back to the built-in ones.
 
 - [ ] **T13 Phase 1 run-through** [desk]
   The owner uses staging for 7 days: every meal logged (mostly photos), Profile filled in honestly. Note every wrong estimate, slow step and confusing word in `docs/QUESTIONS.md` or as tasks under "Later".
@@ -120,6 +122,7 @@ Estimates are session time (1–2 h each).
 ## Later
 - Barcode scanning (Open Food Facts), the Canadian Nutrient File for search (Q9).
 - kg/lb switch (Q2), French (Q21).
+- Live meal ideas from the model (CS-17 "AI first"; today the built-in ones): "Log this" only takes built-in ideas, so it needs a change too.
 - A live in-page camera with the plate frame (`getUserMedia`).
 - Apple Health / Google Fit weight import; a native wrapper if testers ask.
 - Weekly summary ("Your week") and reminders (Web Push), only if testers ask.

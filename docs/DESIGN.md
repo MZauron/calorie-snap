@@ -133,7 +133,7 @@ Same rule as the other apps: **clients never write to the database.**
 - **Writes:** server actions → zod → `auth.getUser()` → `src/lib/rules` → repository in `src/lib/db` (service role), scoped to the signed-in user: profile, food list, meals and items, check-ins, scans, demo data.
 - **Reads:** server components read through the repositories, always filtered by the signed-in user. The `authenticated` role keeps SELECT on its own rows only (RLS) as a second line of defence; `anon` gets nothing. No Realtime is needed.
 - **Photos:** posted to a server action as form data (≤ 5 MB after shrinking), passed to the vision integration in memory, never written to disk or storage. Each scan writes one `scans` row (user, time, outcome, model, tokens) for the daily limit and cost tracking; no image, no reply text.
-- **Model inputs:** the photo, the note, and for meal ideas the food list, kcal left and protein left. Never a name, email, weight, age or id.
+- **Model inputs:** the photo, the note (sent with the same photo again, which the browser keeps in memory while the estimate card is open; it counts as a scan), and for meal ideas the food list, kcal left and protein left. Never a name, email, weight, age or id.
 
 ## Visual design
 Read from the prototype's screenshots; take exact values from the canvas if it is exported *(approximate)*.

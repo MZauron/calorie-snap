@@ -2,6 +2,7 @@
 // The estimate card (T11; CS-14, CS-15): every item can be swapped or removed, extras added, a note applied; then the portion,
 // the meal and Add to today. All the maths is src/lib/rules/estimate.ts; the server checks the result again when it's saved.
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -16,8 +17,8 @@ import {
   addItem,
   applyChip,
   applyKcalNote,
+  applyReestimate,
   estimateTotals,
-  foodValues,
   keepNote,
   noteText,
   readNote,
@@ -36,7 +37,7 @@ const r = enCA.review;
 const MEALS: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 const g = (n: number) => Math.round(n);
 
-export function EstimateCard({ initial, kcalLeft, zone, onRetake }: { initial: Estimate; kcalLeft: number | null; zone: string; onRetake: () => void }) {
+export function EstimateCard({ initial, photo, kcalLeft, zone, onRetake }: { initial: Estimate; /** In memory while the card is open, for a note (Q3). */ photo: Blob; kcalLeft: number | null; zone: string; onRetake: () => void }) {
   const [estimate, setEstimate] = useState(initial);
   const [mealType, setMealType] = useState<MealType>(() => mealTypeAt(new Date(), zone));
   const [note, setNote] = useState("");
@@ -70,9 +71,15 @@ export function EstimateCard({ initial, kcalLeft, zone, onRetake }: { initial: E
       return;
     }
     startWork(async () => {
-      const items = await reestimateNoteAction(estimate.name, estimate.items.map(foodValues), label);
+      const form = new FormData();
+      form.set("photo", photo, "photo.jpg");
+      form.set("note", label);
+      const items = await reestimateNoteAction(form).catch((error: unknown) => {
+        unstable_rethrow(error); // signed out: let Next go to the sign-in page
+        return null;
+      });
       if (items) {
-        setEstimate((e) => keepNote({ ...e, items: items.map((i) => ({ ...i, origin: "model" as const, swap: null })) }, label));
+        setEstimate((e) => applyReestimate(e, items, label));
         setUpdates((u) => [...u, t.updatedFromNote]);
       } else {
         setEstimate((e) => keepNote(e, label));

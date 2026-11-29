@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ADD_CHIPS } from "@/lib/catalog/add-chips";
 import { fakeNoteAi } from "@/lib/integrations/ai/fake";
 import { FAKE_REPLIES } from "@/lib/integrations/vision/fake";
-import type { Vision } from "@/lib/integrations/vision/types";
-import { addItem, applyChip, applyKcalNote, parseEstimate, removeItem, setPortion, swapItem, type Estimate } from "@/lib/rules/estimate";
+import type { NoteAi } from "@/lib/integrations/ai/types";
+import type { Photo, Vision } from "@/lib/integrations/vision/types";
+import { addItem, applyChip, applyKcalNote, applyReestimate, parseEstimate, removeItem, setPortion, swapItem, type Estimate } from "@/lib/rules/estimate";
+import { png } from "../../../tests/support/png";
 import type { MealSnapshot } from "./meals";
 import { estimatePhoto, reestimateWithNote, saveEstimate, MAX_PHOTO_BYTES, type ScanStore } from "./scan";
 
@@ -69,18 +71,51 @@ describe("estimatePhoto (CS-14, Q8)", () => {
   });
 });
 
-describe("reestimateWithNote", () => {
-  it("sends only the name, the items and the note; validates the reply", async () => {
-    const ai = { reestimate: vi.fn(fakeNoteAi.reestimate) };
-    const items = [{ name: "Rice", amount: "1 cup", kcal: 200, protein: 4, carbs: 45, fat: 0.4 }];
-    expect(await reestimateWithNote(ai, "Bowl", items, "  less rice ")).toEqual([{ name: "Rice", amount: "1 cup", kcal: 180, protein: 3.6, carbs: 40.5, fat: 0.4 }]);
-    expect(ai.reestimate).toHaveBeenCalledExactlyOnceWith({ name: "Bowl", items, note: "less rice" });
+describe("reestimateWithNote (CS-15, Q8)", () => {
+  const run = (ai: NoteAi, note: string, s = scans(), p: Photo = photo) => reestimateWithNote({ scans: s.store, ai, scansPerDay: 30 }, ALEX, p, note, NOW, ZONE);
+  const reply = { name: "Bowl", confidence: 0.8, items: [{ name: "Beans", amount: "1 cup", kcal: 9999 }] };
+  const ai = () => ({ reestimate: vi.fn<NoteAi["reestimate"]>(async () => ({ ok: true, reply, model: "m", inputTokens: 1600, outputTokens: 200 })) });
+
+  it("sends only the photo and the note; clamps the reply; writes a scans row", async () => {
+    const s = scans();
+    const a = ai();
+    expect(await run(a, "  no   rice ", s)).toEqual([{ name: "Beans", amount: "1 cup", kcal: 3000, protein: 0, carbs: 0, fat: 0 }]);
+    expect(a.reestimate).toHaveBeenCalledExactlyOnceWith({ photo, note: "no rice" });
+    expect(s.rows).toEqual([{ outcome: "ok", model: "m", inputTokens: 1600, outputTokens: 200 }]);
   });
-  it("null when the note or the items aren't usable, or the model can't use it", async () => {
-    expect(await reestimateWithNote(fakeNoteAi, "Bowl", "rice", "less rice")).toBeNull();
-    expect(await reestimateWithNote(fakeNoteAi, "Bowl", [], "")).toBeNull();
-    expect(await reestimateWithNote({ reestimate: async () => null }, "Bowl", [], "less rice")).toBeNull();
-    expect(await reestimateWithNote({ reestimate: async () => ({ name: "x", confidence: 1, items: [] }) }, "Bowl", [], "less rice")).toBeNull();
+  it("counts towards the daily limit: past it, no call", async () => {
+    const s = scans(30);
+    const a = ai();
+    expect(await run(a, "no rice", s)).toBeNull();
+    expect(a.reestimate).not.toHaveBeenCalled();
+    expect(s.rows.map((r) => r.outcome)).toEqual(["limited"]);
+  });
+  it("no call for an empty, too long or +N kcal note, or a photo that isn't one", async () => {
+    const a = ai();
+    for (const note of ["", " ", "x".repeat(201), "+150 kcal"]) expect(await run(a, note)).toBeNull();
+    expect(await run(a, "no rice", scans(), { bytes: new Uint8Array(0), mediaType: "" })).toBeNull();
+    expect(a.reestimate).not.toHaveBeenCalled();
+  });
+  it("null when the model can't use the note; tokens already used are still recorded", async () => {
+    const s = scans();
+    expect(await run({ reestimate: async () => ({ ok: false, model: "m", inputTokens: 1600, outputTokens: 5 }) }, "no rice", s)).toBeNull();
+    expect(await run({ reestimate: async () => Promise.reject(new Error("down")) }, "no rice", s)).toBeNull();
+    expect(await run({ reestimate: async () => ({ ok: true, reply: { name: "", confidence: 1, items: [] }, model: "m", inputTokens: 1, outputTokens: 1 }) }, "no rice", s)).toBeNull();
+    expect(s.rows.map((r) => [r.outcome, r.inputTokens])).toEqual([["failed", 1600], ["failed", null], ["no_food", 1]]);
+  });
+  it("what the person added stays; what came from the photo is replaced", async () => {
+    const p = parseEstimate(FAKE_REPLIES[0]);
+    if (!p.ok) throw new Error("fixture");
+    const before = addItem(applyChip(swapItem(p.estimate, 0), "cooked_in_oil", "Cooked in oil"), ADD_CHIPS[0]!.item);
+    const items = await run(fakeNoteAi, "no crust", scans(), { bytes: png(40, 40), mediaType: "image/png" });
+    const after = applyReestimate(before, items!, "no crust");
+    expect(after.items.map((i) => [i.name, i.origin])).toEqual([
+      ["Thin-crust pizza", "model"],
+      ["Oil drizzle", "model"],
+      ["Cooking oil", "adjustment"],
+      [ADD_CHIPS[0]!.item.name, "added"],
+    ]);
+    expect(after.notes).toEqual(["Cooked in oil", "no crust"]);
   });
 });
 

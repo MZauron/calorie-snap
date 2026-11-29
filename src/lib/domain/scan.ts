@@ -2,13 +2,13 @@
 // The photo is passed to the vision integration in memory and never written anywhere (Q3). One scans row per attempt.
 import { z } from "zod";
 import { NOTE_MAX_LENGTH } from "@/lib/rules/config";
-import { checkScanAllowed, estimateTotals, foodValues, parseEstimate, type Estimate, type FoodValues } from "@/lib/rules/estimate";
+import { checkScanAllowed, estimateTotals, foodValues, parseEstimate, readNote, type Estimate, type FoodValues } from "@/lib/rules/estimate";
 import { checkMeal } from "@/lib/rules/meals";
 import { localDate, startOfDay } from "@/lib/rules/time";
 import { mealTypeAt } from "@/lib/rules/today";
 import { decide, refuse, type Decision, type ErrorCode, type MealType } from "@/lib/rules/types";
 import type { NoteAi } from "@/lib/integrations/ai/types";
-import type { Photo, Vision } from "@/lib/integrations/vision/types";
+import type { Photo, Vision, VisionResult } from "@/lib/integrations/vision/types";
 import type { MealSnapshot, MealStore } from "./meals";
 
 /** CS-14 / DESIGN.md "Data access": a photo is at most 5 MB after the browser shrinks it, and an image. */
@@ -21,13 +21,10 @@ export type ScanStore = {
 
 export type ScanResult = { ok: true; estimate: Estimate } | { ok: false; code: Extract<ErrorCode, "SCAN_LIMIT" | "NO_FOOD_FOUND" | "ESTIMATE_FAILED"> };
 
-export async function estimatePhoto(
-  deps: { scans: ScanStore; vision: Vision; scansPerDay: number },
-  userId: string,
-  photo: Photo,
-  now: Date,
-  zone: string,
-): Promise<ScanResult> {
+type ScanDeps = { scans: ScanStore; scansPerDay: number };
+
+/** One paid call at most: the daily limit, then the photo's checks, then the model; one scans row whatever happens. */
+async function attempt(deps: ScanDeps, userId: string, photo: Photo, now: Date, zone: string, call: () => Promise<VisionResult>): Promise<ScanResult> {
   const used = await deps.scans.countScansSince(userId, startOfDay(localDate(now, zone), zone));
   if (!checkScanAllowed(used, deps.scansPerDay).ok) {
     await deps.scans.recordScan(userId, { outcome: "limited", model: null, inputTokens: null, outputTokens: null });
@@ -37,9 +34,9 @@ export async function estimatePhoto(
     await deps.scans.recordScan(userId, { outcome: "failed", model: null, inputTokens: null, outputTokens: null });
     return { ok: false, code: "ESTIMATE_FAILED" };
   }
-  const result = await deps.vision.estimate(photo).catch(() => ({ ok: false as const, model: null }));
+  const result: VisionResult = await call().catch(() => ({ ok: false, model: null }));
   if (!result.ok) {
-    await deps.scans.recordScan(userId, { outcome: "failed", model: result.model, inputTokens: null, outputTokens: null });
+    await deps.scans.recordScan(userId, { outcome: "failed", model: result.model, inputTokens: result.inputTokens ?? null, outputTokens: result.outputTokens ?? null });
     return { ok: false, code: "ESTIMATE_FAILED" };
   }
   const parsed = parseEstimate(result.reply);
@@ -47,6 +44,9 @@ export async function estimatePhoto(
   await deps.scans.recordScan(userId, { outcome, model: result.model, inputTokens: result.inputTokens, outputTokens: result.outputTokens });
   return parsed.ok ? { ok: true, estimate: parsed.estimate } : { ok: false, code: parsed.code };
 }
+
+export const estimatePhoto = (deps: ScanDeps & { vision: Vision }, userId: string, photo: Photo, now: Date, zone: string): Promise<ScanResult> =>
+  attempt(deps, userId, photo, now, zone, () => deps.vision.estimate(photo));
 
 const food = z.object({
   name: z.string(),
@@ -58,17 +58,16 @@ const food = z.object({
 });
 
 /**
- * A typed note the rules can't apply themselves ("no rice"): the model re-estimates from the items and the note only. Its reply
- * is validated like a photo's; null when it couldn't use the note (the note is then kept on its own).
+ * A typed note the rules can't apply themselves ("no rice"): the model looks at the photo again with the note, and gets nothing
+ * else (CLAUDE.md "Privacy"). It costs as much as a scan, so it counts towards the daily limit and writes a scans row (Q8
+ * default). null when there's no estimate, also past the limit: the note is then kept on its own (CS-15).
  */
-export async function reestimateWithNote(ai: NoteAi, name: string, rawItems: unknown, note: string): Promise<FoodValues[] | null> {
-  const items = z.array(food).max(50).safeParse(rawItems);
-  const text = note.replace(/\s+/g, " ").trim();
-  if (!items.success || !text || text.length > NOTE_MAX_LENGTH) return null;
-  const reply = await ai.reestimate({ name: name.slice(0, 80), items: items.data, note: text }).catch(() => null);
-  if (!reply) return null;
-  const parsed = parseEstimate(reply);
-  return parsed.ok ? parsed.estimate.items.map(foodValues) : null;
+export async function reestimateWithNote(deps: ScanDeps & { ai: NoteAi }, userId: string, photo: Photo, rawNote: string, now: Date, zone: string): Promise<FoodValues[] | null> {
+  const read = readNote(rawNote);
+  if (!read.ok || read.note.kind !== "model") return null;
+  const note = read.note.text;
+  const result = await attempt(deps, userId, photo, now, zone, () => deps.ai.reestimate({ photo, note }));
+  return result.ok ? result.estimate.items.map(foodValues) : null;
 }
 
 const item = food.extend({ origin: z.enum(["model", "swap", "added", "adjustment", "catalog"]), swap: food.nullable() });

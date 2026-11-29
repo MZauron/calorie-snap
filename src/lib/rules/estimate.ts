@@ -168,6 +168,16 @@ export const applyKcalNote = (e: Estimate, kcal: number, label: string): Estimat
   notes: [...e.notes, label],
 });
 
+/**
+ * A typed note re-estimated from the photo: the new items replace what came from the photo (swaps included); what the person
+ * added themselves (add chips, note chips, catalogue foods) stays. The note is saved.
+ */
+export const applyReestimate = (e: Estimate, items: readonly FoodValues[], label: string): Estimate =>
+  keepNote(
+    { ...e, items: [...items.map((i) => ({ ...i, origin: "model" as const, swap: null })), ...e.items.filter((i) => i.origin !== "model" && i.origin !== "swap")] },
+    label,
+  );
+
 /** Keep a note the model couldn't use ("We couldn't use that note; change the items instead"). */
 export const keepNote = (e: Estimate, label: string): Estimate => ({ ...e, notes: [...e.notes, label] });
 

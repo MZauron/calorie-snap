@@ -16,3 +16,7 @@ next-env.d.ts
 
 # Claude Code worktrees (local only)
 .claude/worktrees/
+
+# Personal test photos, their list and the results (T12); only the README is committed
+tests/photos/*
+!tests/photos/README.md
