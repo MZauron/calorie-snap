@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T07–T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
+- **Next:** T08–T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -52,7 +52,7 @@ Estimates are session time (1–2 h each).
   Components in `src/components`: Card, Button (main/secondary/dark), Chip (add/selected/dashed), Segmented, NumberedSection, Ring, MacroBar, Tile, Row (initial tile, two lines, value, ×), Toast, BottomBar (Today, Progress, raised Scan, Foods, Profile), DarkScreen (for Scan). Routes for the tabs with placeholders.
   Done when: component tests for each; a `/preview` page (behind `SITE_PASSWORD`, dev only) shows them all; works at 375 px with 44 px touch targets; the Scan button is reachable by keyboard and screen reader ("Snap your food").
 
-- [ ] **T07 Start: foods you like** [phone]
+- [x] **T07 Start: foods you like** [phone] — done 2026-11-29. The add/remove actions and the editor (`src/app/(app)/food-list-actions.ts`, `FoodListEditor.tsx`) are shared with T19. `/demo` is a placeholder outside the curtain. A refused name stays in the box (React clears a form after its action).
   The Start screen exactly as DESIGN.md "Screens": add box, Added line, My food list chips with ×, Or tap to add chips (hiding chosen ones, refilling with the next suggestions), Continue / Save my list, the eligibility checkbox (T05), Just looking? → `/demo` (a placeholder until T20), Skip for now → Profile. Server actions for add/remove (CS-18).
   Done when: tests cover add, duplicate (case-insensitive), empty, list full, remove, and another user's food id being ignored.
 

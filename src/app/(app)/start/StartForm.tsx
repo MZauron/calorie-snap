@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Button } from "@/components/Button";
 import { enCA } from "@/lib/i18n/en-CA";
 import { confirmEligibilityAction, type StartState } from "./actions";
 
-export function StartForm({ confirmed }: { confirmed: boolean }) {
+/** The bottom of Start: the eligibility tick (CS-01), Continue / Save my list, Just looking?, Skip for now. */
+export function StartForm({ confirmed, hasFoods }: { confirmed: boolean; hasFoods: boolean }) {
   const [state, action, pending] = useActionState<StartState, FormData>(confirmEligibilityAction, {});
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
@@ -25,9 +27,15 @@ export function StartForm({ confirmed }: { confirmed: boolean }) {
           {state.error}
         </p>
       ) : null}
-      <button type="submit" disabled={pending} className="h-button rounded-button bg-primary font-semibold text-white disabled:opacity-60">
-        {enCA.start.continue}
-      </button>
+      <Button type="submit" variant="main" fullWidth disabled={pending}>
+        {hasFoods ? enCA.start.saveList : enCA.start.continue}
+      </Button>
+      <Link
+        href="/demo"
+        className="flex min-h-button items-center justify-center rounded-button border border-dashed border-muted px-4 text-center font-semibold text-ink"
+      >
+        {enCA.start.justLooking}
+      </Link>
       <Link href="/profile" className="flex min-h-touch items-center justify-center font-semibold text-muted">
         {enCA.start.skip}
       </Link>
