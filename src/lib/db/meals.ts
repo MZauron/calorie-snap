@@ -28,19 +28,20 @@ export async function listMealsForDay(userId: string, day: IsoDate): Promise<Mea
   }));
 }
 
-export async function deleteMeal(userId: string, mealId: string): Promise<MealSnapshot | null> {
-  const db = adminClient();
-  const { data: meal, error } = await db
+const SNAPSHOT_COLUMNS =
+  "id, eaten_at, local_date, meal_type, name, kcal, protein_g, carbs_g, fat_g, portion, source, confidence, note, meal_items(position, name, amount, kcal, protein_g, carbs_g, fat_g, origin)";
+
+/** One of THIS user's real meals with its items, or null. */
+export async function getMeal(userId: string, mealId: string): Promise<MealSnapshot | null> {
+  const { data: meal, error } = await adminClient()
     .from("meals")
-    .select("id, eaten_at, local_date, meal_type, name, kcal, protein_g, carbs_g, fat_g, portion, source, confidence, note, meal_items(position, name, amount, kcal, protein_g, carbs_g, fat_g, origin)")
+    .select(SNAPSHOT_COLUMNS)
     .eq("user_id", userId)
     .eq("is_demo", false)
     .eq("id", mealId)
     .maybeSingle();
   if (error) throw new Error(`meals read failed: ${error.code}`);
   if (!meal) return null;
-  const { error: deleteError } = await db.from("meals").delete().eq("user_id", userId).eq("id", mealId);
-  if (deleteError) throw new Error(`meals delete failed: ${deleteError.code}`);
   return {
     id: meal.id,
     eatenAt: new Date(meal.eaten_at).toISOString(),
@@ -68,6 +69,36 @@ export async function deleteMeal(userId: string, mealId: string): Promise<MealSn
       }))
       .sort((a, b) => a.position - b.position),
   };
+}
+
+export async function deleteMeal(userId: string, mealId: string): Promise<MealSnapshot | null> {
+  const meal = await getMeal(userId, mealId);
+  if (!meal) return null;
+  const { error } = await adminClient().from("meals").delete().eq("user_id", userId).eq("id", mealId);
+  if (error) throw new Error(`meals delete failed: ${error.code}`);
+  return meal;
+}
+
+/** "Or log a recent meal": the user's last `limit` real meals with different names (any case), newest first. */
+export async function recentMeals(userId: string, limit = 10): Promise<MealRow[]> {
+  const { data, error } = await adminClient()
+    .from("meals")
+    .select("id, eaten_at, meal_type, name, kcal, protein_g, carbs_g, fat_g")
+    .eq("user_id", userId)
+    .eq("is_demo", false)
+    .order("eaten_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`meals read failed: ${error.code}`);
+  const seen = new Set<string>();
+  const recent: MealRow[] = [];
+  for (const m of data) {
+    const key = m.name.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    recent.push({ id: m.id, eatenAt: m.eaten_at, mealType: m.meal_type, name: m.name, kcal: m.kcal, protein: Number(m.protein_g), carbs: Number(m.carbs_g), fat: Number(m.fat_g) });
+    if (recent.length === limit) break;
+  }
+  return recent;
 }
 
 export async function insertMeal(userId: string, meal: MealSnapshot): Promise<"inserted" | "exists"> {

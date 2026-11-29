@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T10. Staging is live on Railway, with sign-in emails through Resend (T04). Q3 and Q8 should be answered before T11.
+- **Next:** T11 (Q3 and Q8 have defaults; T11 uses the fake estimate, so no Anthropic key yet). Staging is live on Railway, with sign-in emails through Resend (T04). Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -65,7 +65,7 @@ Estimates are session time (1–2 h each).
   Also: update `profiles.timezone` when the browser's zone changes during a long session (T05 only updates it at sign-in).
   Done when: renders empty, with fake meals under the limit and over it; removing a meal updates every number; tests cover CS-08a.
 
-- [ ] **T10 Log manually** [phone]
+- [x] **T10 Log manually** [phone] — done 2026-11-29. `src/lib/catalog/foods.ts` has 320 foods (typical values, not an official source; a test checks each one's kcal against its macros). The page sends only what to add (a food id, a name and kcal, or a meal id) and how much; `src/lib/domain/add-meal.ts` takes the numbers from the catalogue or the user's own meal. A recent meal's + adds it at once (no review card), as in the prototype. Scan's camera area is a placeholder until T11.
   Scan → Forgot a photo? Add it manually: search over the built-in catalogue (Q9; ~300 foods in `src/lib/catalog/foods.ts` with name, portion, kcal, P C F), Popular foods, Or log a recent meal (last 10 distinct meals, + adds again), Quick add (name + kcal). A picked food opens the review card: portion (CS-15 steps), Which meal? (CS-16), "After this you'll have N kcal left", Add to today. Server action `addMeal` (CS-19).
   Done when: tests cover search ranking (prefix first), quick add validation, portion maths, meal type by time, and that `addMeal` ignores a client-sent user id; the meal shows on Today.
 
