@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T09, T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
+- **Next:** T10. Staging is live on Railway; sign-in by email there waits for an SMTP provider (T04). Q3 and Q8 should be answered before T11.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -60,7 +60,7 @@ Estimates are session time (1–2 h each).
   Sections 1 About you, 2 Your goal (To lose tile, pace with the cap line, timeline line), 3 Your daily numbers (dark card, deficit line, ⚠ when capped or when the minimum binds), Example data (buttons disabled until T20), the NEDIC card (`tel:` and `https://nedic.ca` links) and the medical line. Numbers update as the person types (the rules run in the browser too; the server re-runs them on save). Save on change with a small "Saved" toast.
   Done when: tests cover each CS-01/03 refusal and that the saved numbers equal `numbers.ts`; the worked cases CS-02a, 04a, 05a, 06a, 07a show on screen as in the prototype.
 
-- [ ] **T09 Today** [phone]
+- [x] **T09 Today** [phone] — done 2026-11-29. Numbers by `src/lib/domain/today-view.ts` (rules), re-run in the browser when a meal is removed. × deletes at once and Undo puts the meal back (checked again: CS-19 limits, the Q18 edit window); leaving with one pending asks first. The saved zone follows the browser's. Without a complete profile, Today asks for it. Meal suggestions: the button is off until T18. Number formats follow the prototype (2220 kcal, 1,580 kcal, 2,770).
   Date and title, ring card (CS-08; over the limit: ring full in amber, "N kcal over"), Macros with the protein tip (CS-06, 09, Q10 wording), Meal suggestions card (button only; the ideas come in T18), Food log rows from `meals` (initial tile colour from the name, meal type · time · P C F, kcal, × with undo toast), + Add food → Scan, the burn footer. Empty state: "Nothing logged yet today. Snap your first meal." with the scan button.
   Also: update `profiles.timezone` when the browser's zone changes during a long session (T05 only updates it at sign-in).
   Done when: renders empty, with fake meals under the limit and over it; removing a meal updates every number; tests cover CS-08a.

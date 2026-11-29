@@ -12,6 +12,12 @@ case "$api_url" in
   http://127.0.0.1:*|http://localhost:*) ;;
   *) echo "Refusing to run: the Supabase API is not on a local address." >&2; exit 1 ;;
 esac
+# The tests seed meals and profiles straight into the LOCAL database (tests/smoke/helpers.ts); refuse anything else.
+export CS_DB_URL="$(value DB_URL)"
+case "$CS_DB_URL" in
+  postgresql://*@127.0.0.1:*|postgresql://*@localhost:*|postgres://*@127.0.0.1:*|postgres://*@localhost:*) ;;
+  *) echo "Refusing to run: the database is not on a local address." >&2; exit 1 ;;
+esac
 export NEXT_PUBLIC_SUPABASE_URL="$api_url"
 export NEXT_PUBLIC_SUPABASE_ANON_KEY="$(value ANON_KEY)"
 export SUPABASE_SERVICE_ROLE_KEY="$(value SERVICE_ROLE_KEY)"

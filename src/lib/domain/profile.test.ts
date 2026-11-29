@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { confirmEligibility, ensureProfile, type ProfileStore } from "./profile";
+import { confirmEligibility, ensureProfile, syncTimezone, type ProfileStore } from "./profile";
 
 function store(existing: { timezone: string } | null) {
   return {
@@ -50,5 +50,16 @@ describe("confirmEligibility (CS-01)", () => {
     const s = store({ timezone: "America/Toronto" });
     expect((await confirmEligibility(s, "u1", true, now)).ok).toBe(true);
     expect(s.setEligibleConfirmedAt).toHaveBeenCalledExactlyOnceWith("u1", now);
+  });
+});
+
+describe("syncTimezone", () => {
+  it("updates the saved zone when the browser's differs, and only to a real zone", async () => {
+    const s = store({ timezone: "America/Toronto" });
+    expect(await syncTimezone(s, "u1", "America/Toronto")).toEqual({ changed: false });
+    expect(await syncTimezone(s, "u1", "Mars/Olympus")).toEqual({ changed: false });
+    expect(s.updateTimezone).not.toHaveBeenCalled();
+    expect(await syncTimezone(s, "u1", "America/Vancouver")).toEqual({ changed: true });
+    expect(s.updateTimezone).toHaveBeenCalledExactlyOnceWith("u1", "America/Vancouver");
   });
 });

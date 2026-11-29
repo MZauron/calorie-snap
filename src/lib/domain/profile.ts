@@ -26,6 +26,15 @@ export async function ensureProfile(store: ProfileStore, userId: string, browser
   return { created: false };
 }
 
+/** Keep the saved zone in step with the browser's; a zone that doesn't exist (or is too long) never replaces the saved one. */
+export async function syncTimezone(store: Pick<ProfileStore, "getProfile" | "updateTimezone">, userId: string, browserZone: string): Promise<{ changed: boolean }> {
+  if (browserZone.length > 64 || !isValidZone(browserZone)) return { changed: false };
+  const existing = await store.getProfile(userId);
+  if (!existing || existing.timezone === browserZone) return { changed: false };
+  await store.updateTimezone(userId, browserZone);
+  return { changed: true };
+}
+
 /** CS-01: store the time of the confirmation; without the tick nothing is saved. */
 export async function confirmEligibility(store: ProfileStore, userId: string, confirmed: boolean, now: Date): Promise<Decision> {
   const decision = checkEligibility(confirmed);

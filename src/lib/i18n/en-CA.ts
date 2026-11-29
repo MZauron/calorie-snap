@@ -23,6 +23,22 @@ const kg = (value: number) => `${value.toFixed(1)} kg`;
 /** "1,580": thousands separators. */
 const number = (value: number) => value.toLocaleString("en-CA");
 
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Tuesday, Nov 24" (Today's date line). */
+function dayTitle(date: IsoDate): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${SHORT_MONTHS[m - 1]} ${d}`;
+}
+
+/** "8:10 AM" from minutes since local midnight (the prototype's clock). */
+function clock(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
 export const enCA = {
   app: {
     name: "Calorie Snap",
@@ -77,7 +93,40 @@ export const enCA = {
   },
   today: {
     title: "Today",
-    placeholder: "Your day will show here soon.",
+    left: "left",
+    over: "over",
+    ringLabel: (kcal: number, over: boolean) => (over ? `${kcal} kcal over` : `${kcal} kcal left`),
+    dailyLimit: "Daily limit",
+    eaten: "Eaten",
+    deficitSoFar: "Deficit so far",
+    kcal: (value: string | number) => `${value} kcal`,
+    endsNear: (kcal: number) => `Ends near ${kcal} if you eat to your limit`,
+    incomplete: "Fill in your profile to see what's left today.",
+    goToProfile: "Go to Profile",
+    macros: "Macros",
+    protein: "Protein",
+    carbs: "Carbs",
+    fat: "Fat",
+    grams: (eaten: number, target: number) => `${eaten} / ${target} g`,
+    toGo: (g: number) => `${g} g to go`,
+    goalMet: "goal met",
+    onTarget: "on target",
+    gramsOver: (g: number) => `${g} g over`,
+    tip: (g: number, kcal: number) => `You still need ${g} g protein in ${kcal} kcal. Lean options like chicken, fish, eggs or tofu fit best.`,
+    suggestions: "Meal suggestions",
+    suggestionsLine: (kcal: number) => `From foods you like · each fits your ${kcal} kcal left`,
+    suggest: "Suggest a meal",
+    log: "Food log",
+    addFood: "+ Add food",
+    addFoodLabel: "Add food",
+    empty: "Nothing logged yet today. Snap your first meal.",
+    snap: "Snap your food",
+    mealType: { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" },
+    mealDetail: (type: string, time: string, p: number, c: number, f: number) => `${type} · ${time} · P ${p}g · C ${c}g · F ${f}g`,
+    removed: "Meal removed",
+    removeFailed: "We couldn't remove that meal. Please try again.",
+    undoFailed: "We couldn't put that meal back.",
+    footer: (kcal: string) => `You burn about ${kcal} kcal a day. This is an estimate from your profile, used to work out your deficit.`,
   },
   progress: {
     title: "Progress",
@@ -249,5 +298,5 @@ export const enCA = {
     FOOD_LIST_FULL: "Your list is full. Remove a food to add another.",
     MEAL_INVALID: "Something in this meal needs a look. Please check it.",
   } satisfies Record<ErrorCode, string>,
-  format: { longDate, aboutWeeks, kg, number },
+  format: { longDate, aboutWeeks, kg, number, dayTitle, clock },
 } as const;

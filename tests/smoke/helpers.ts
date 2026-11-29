@@ -1,5 +1,6 @@
 // Shared by the smoke tests: sign in against the local Supabase, reading the code from its mail catcher (nothing is really sent).
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { Client } from "pg";
 
 const MAIL = "http://127.0.0.1:54624";
 
@@ -45,3 +46,16 @@ export async function smallTargets(page: Page): Promise<string[]> {
 }
 
 export const sidewaysOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/** A query on the LOCAL database (scripts/test-smoke.sh checks the address), for seeding what the app can't create yet. */
+export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
+  const url = process.env.CS_DB_URL;
+  if (!url || !/@(127\.0\.0\.1|localhost):/.test(url)) throw new Error("CS_DB_URL must be the local database: run npm run test:smoke");
+  const client = new Client({ connectionString: url });
+  await client.connect();
+  try {
+    return (await client.query(text, params)).rows as T[];
+  } finally {
+    await client.end();
+  }
+}
