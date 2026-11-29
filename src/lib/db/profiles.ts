@@ -5,12 +5,12 @@ import type { FullProfile, ProfilePatch } from "@/lib/domain/profile";
 import type { Pace } from "@/lib/rules/types";
 import { adminClient } from "./admin";
 
-export type StoredProfile = { id: string; timezone: string; eligibleConfirmedAt: string | null };
+export type StoredProfile = { id: string; timezone: string; eligibleConfirmedAt: string | null; /** CS-21: the simulated example is showing. */ demoMode: boolean };
 
 export async function getProfile(userId: string): Promise<StoredProfile | null> {
-  const { data, error } = await adminClient().from("profiles").select("id, timezone, eligible_confirmed_at").eq("id", userId).maybeSingle();
+  const { data, error } = await adminClient().from("profiles").select("id, timezone, eligible_confirmed_at, demo_mode").eq("id", userId).maybeSingle();
   if (error) throw new Error(`profiles read failed: ${error.code}`);
-  return data ? { id: data.id, timezone: data.timezone, eligibleConfirmedAt: data.eligible_confirmed_at } : null;
+  return data ? { id: data.id, timezone: data.timezone, eligibleConfirmedAt: data.eligible_confirmed_at, demoMode: data.demo_mode } : null;
 }
 
 /** Creates the row; false when it was already there (two tabs signing in at once). */

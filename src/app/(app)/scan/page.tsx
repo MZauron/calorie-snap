@@ -1,6 +1,7 @@
 import { ButtonLink } from "@/components/Button";
 import { DarkScreen } from "@/components/DarkScreen";
 import { Row } from "@/components/Row";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-user";
 import { recentMeals } from "@/lib/db/meals";
 import { enCA } from "@/lib/i18n/en-CA";
@@ -13,7 +14,10 @@ const t = enCA.scan;
 // Scan (DESIGN.md "Screens"): the camera (T11), Add it manually and Or log a recent meal (T10).
 export default async function ScanPage() {
   const user = await requireUser();
-  const [{ left, zone }, recent] = await Promise.all([kcalLeftToday(user.id), recentMeals(user.id)]);
+  const { left, zone, demo } = await kcalLeftToday(user.id);
+  // The simulated example can't be added to (CS-21): Start fresh first.
+  if (demo) redirect("/today");
+  const recent = await recentMeals(user.id);
   return (
     <DarkScreen>
       <div className="flex items-start justify-between gap-3">

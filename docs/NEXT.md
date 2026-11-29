@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** batch A is done (T11, T14–T17). Proposed batch B: T18 meal ideas, T19 Foods tab, T20 the simulated example. Batches: the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
+- **Next:** batch B is done (T18–T20). Left: T12 (live photo estimate: the owner's Anthropic key and spend limit, Q8), T13 (the owner's 7-day run-through), T21 (Home Screen install on real phones), T22 (privacy and your data; wording for the owner, Q11), T23 production, T24 testers. Batches: the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -107,7 +107,7 @@ Estimates are session time (1–2 h each).
   Add a food, Or tap to add common foods, My food list with ×, the count (same actions as T07).
   Done when: the same tests as T07 pass through this screen; a food added here shows up in the next meal ideas.
 
-- [ ] **T20 The simulated example and /demo** [phone]
+- [x] **T20 The simulated example and /demo** [phone] — done 2026-11-29. `src/lib/demo/example.ts` reproduces the prototype exactly (1030 left, 81.8 / 82.0 / On plan / 38%, 5,995 kcal, the Too low Sunday, a 2-day streak) for any today. While the example shows, signed in or in /demo, every screen is read-only: the screens offer no change and every changing action refuses (`requireEditableUser`), so real and example data never mix; Scan goes back to Today. The example's person (body, goal, foods) comes from the generator, not the profile row, which stays the person's own. /demo uses the default zone (America/Toronto). Q22's default: "Just looking?" is under the sign-in form too.
   A seeded generator (`src/lib/demo`) for 8 weeks of meals and 3 check-ins relative to today, matching the prototype's example (male, 32, 178 cm, 86.0 → 75 kg, Moderate, 0.5 kg/week; check-ins Sep 29 86.0, Oct 20 84.9, Nov 10 83.1 shifted to today). `/demo` renders every screen from it with nothing saved; signed in, Load simulated example writes demo rows (`is_demo = true`) and sets `demo_mode`; Start fresh deletes only demo rows and clears `demo_mode`. The lavender banner on every screen while in the example.
   Done when: tests show Start fresh never deletes a real row; `/demo` makes no database call; the demo's Today and Progress show the same kind of numbers as the prototype.
 

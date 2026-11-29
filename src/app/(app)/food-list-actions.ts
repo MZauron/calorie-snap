@@ -3,7 +3,7 @@
 // food to remove, is read from the form: whose list it is comes from the session.
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth/require-user";
+import { requireEditableUser } from "@/lib/auth/require-user";
 import * as likedFoods from "@/lib/db/liked-foods";
 import { addFood, removeFood } from "@/lib/domain/foods";
 import { enCA } from "@/lib/i18n/en-CA";
@@ -23,7 +23,7 @@ const refresh = () => {
 };
 
 export async function addFoodAction(previous: AddFoodState, form: FormData): Promise<AddFoodState> {
-  const user = await requireUser();
+  const user = await requireEditableUser();
   const typed = String(form.get("name") ?? "");
   const { decision, name } = await addFood(likedFoods, user.id, typed);
   if (!decision.ok) return { round: previous.round, error: enCA.errors[decision.errors[0]!.code], typed: typed.slice(0, 60) };
@@ -32,7 +32,7 @@ export async function addFoodAction(previous: AddFoodState, form: FormData): Pro
 }
 
 export async function removeFoodAction(form: FormData): Promise<void> {
-  const user = await requireUser();
+  const user = await requireEditableUser();
   await removeFood(likedFoods, user.id, String(form.get("foodId") ?? ""));
   refresh();
 }

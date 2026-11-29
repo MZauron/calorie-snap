@@ -205,6 +205,14 @@ describe("BottomBar", () => {
     expect(activeTab("/todays")).toBeNull();
     pathname = "/today";
   });
+  it("in /demo the tabs stay in the example, and the camera asks to sign in", () => {
+    pathname = "/demo/progress";
+    const markup = html(<BottomBar demo />);
+    expect([...markup.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/demo", "/demo/progress", "/sign-in", "/demo/foods", "/demo/profile"]);
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(activeTab("/demo")).toBe("today");
+    pathname = "/today";
+  });
   it("every tab is at least 44 px tall", () => {
     const markup = html(<BottomBar />);
     expect(markup.match(/min-h-14/g)).toHaveLength(4);

@@ -3,7 +3,7 @@ import { enCA } from "@/lib/i18n/en-CA";
 
 const SIGNED_IN = "aaaaaaaa-0000-4000-8000-000000000001";
 const upsertCheckIn = vi.fn(async () => {});
-vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }) }));
+vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }), requireEditableUser: async () => ({ id: SIGNED_IN }) }));
 vi.mock("@/lib/db/weigh-ins", () => ({ upsertCheckIn }));
 vi.mock("@/lib/db/profiles", () => ({ getProfile: async () => ({ id: SIGNED_IN, timezone: "America/Toronto", eligibleConfirmedAt: null }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

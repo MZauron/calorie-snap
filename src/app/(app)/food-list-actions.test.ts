@@ -5,7 +5,7 @@ const SIGNED_IN = "aaaaaaaa-0000-4000-8000-000000000001";
 const OTHER = "bbbbbbbb-0000-4000-8000-000000000002";
 const store = { listFoods: vi.fn(async (): Promise<{ id: string; name: string }[]> => []), insertFood: vi.fn(async () => "added" as const), deleteFood: vi.fn(async () => {}) };
 
-vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }) }));
+vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }), requireEditableUser: async () => ({ id: SIGNED_IN }) }));
 vi.mock("@/lib/db/liked-foods", () => store);
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

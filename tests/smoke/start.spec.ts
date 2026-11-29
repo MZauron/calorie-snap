@@ -56,9 +56,3 @@ test("Start: add by typing and by tapping, refuse a duplicate, remove, then save
   await page.getByRole("button", { name: "Save my list" }).click();
   await expect(page).toHaveURL(/\/profile$/);
 });
-
-test("/demo is a placeholder that needs no account", async ({ page }) => {
-  await page.goto("/demo");
-  await expect(page).toHaveURL(/\/demo$/);
-  await expect(page.getByText("The simulated example is coming soon.")).toBeVisible();
-});

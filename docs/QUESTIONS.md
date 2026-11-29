@@ -30,4 +30,5 @@ All of these came up while playing through the prototype (2026-11-25) and turnin
   **Written 2026-11-29 (T15), waiting for the owner:** the 12 lines are `progress.encouragement` in `src/lib/i18n/en-CA.ts`; change or approve them there.
 - [ ] **Q20 The prototype's loose ends.** Its sticky note mentions "Profile · 4 Fine-tune" and "Foods · meal ideas from them", but neither is on screen. Default: no Fine-tune section (the daily numbers are automatic); meal ideas stay on Today. Also confirm the title font (looks like Space Grotesk).
 - [ ] **Q22 "Just looking?" for someone not signed in.** The design puts the link on Start, which now comes after sign-in, so a signed-out visitor has no way to reach `/demo` except by its address. Default: also put "Just looking? See a simulated example" under the sign-in form when `/demo` is built (T20).
+  **Default built 2026-11-29 (T20):** the link is under the sign-in form too.
 - [ ] **Q21 French.** Default: English (Canada) only at launch; every string is in `en-CA.ts`, so `fr-CA.ts` can be added later.

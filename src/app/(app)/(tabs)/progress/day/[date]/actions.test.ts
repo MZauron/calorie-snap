@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const SIGNED_IN = "aaaaaaaa-0000-4000-8000-000000000001";
 const getMeal = vi.fn(async () => null);
-vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }) }));
+vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }), requireEditableUser: async () => ({ id: SIGNED_IN }) }));
 vi.mock("@/lib/db/meals", () => ({ getMeal, updateMeal: vi.fn() }));
 vi.mock("@/lib/db/profiles", () => ({ getProfile: async () => ({ id: SIGNED_IN, timezone: "America/Toronto", eligibleConfirmedAt: null }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

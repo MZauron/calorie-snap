@@ -25,7 +25,20 @@ const readShown = (today: IsoDate): string[] => {
 };
 const noSubscribe = () => () => {};
 
-export function MealIdeas({ decision, kcalLeft, today, zone }: { decision: IdeasDecision; kcalLeft: number; today: IsoDate; zone: string }) {
+export function MealIdeas({
+  decision,
+  kcalLeft,
+  today,
+  zone,
+  readOnly = false,
+}: {
+  decision: IdeasDecision;
+  kcalLeft: number;
+  today: IsoDate;
+  zone: string;
+  /** The simulated example: ideas show, Log this doesn't. */
+  readOnly?: boolean;
+}) {
   const [idea, setIdea] = useState<Idea | null>(null);
   const [logging, setLogging] = useState(false);
   const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -64,9 +77,11 @@ export function MealIdeas({ decision, kcalLeft, today, zone }: { decision: Ideas
       {decision.kind === "no_foods" ? (
         <>
           <p className="text-[15px] text-muted">{t.noFoods}</p>
-          <ButtonLink href="/foods" variant="secondary" fullWidth>
-            {t.goToFoods}
-          </ButtonLink>
+          {readOnly ? null : (
+            <ButtonLink href="/foods" variant="secondary" fullWidth>
+              {t.goToFoods}
+            </ButtonLink>
+          )}
         </>
       ) : decision.kind === "too_little" ? (
         <p className="text-[15px] text-muted">{t.tooLittle}</p>
@@ -84,10 +99,12 @@ export function MealIdeas({ decision, kcalLeft, today, zone }: { decision: Ideas
               </div>
               <p className="text-[15px] text-muted">{t.youLike(idea.liked)}</p>
               <p className="text-label text-muted">{t.ideaMacros(g(idea.protein), g(idea.carbs), g(idea.fat))}</p>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Button variant="main" fullWidth onClick={() => setLogging(true)}>
-                  {t.logThis}
-                </Button>
+              <div className={`grid gap-2 pt-1 ${readOnly ? "grid-cols-1" : "grid-cols-2"}`}>
+                {readOnly ? null : (
+                  <Button variant="main" fullWidth onClick={() => setLogging(true)}>
+                    {t.logThis}
+                  </Button>
+                )}
                 <Button fullWidth onClick={suggest}>
                   {t.another}
                 </Button>

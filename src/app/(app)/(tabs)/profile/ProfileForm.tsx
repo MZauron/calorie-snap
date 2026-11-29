@@ -9,6 +9,7 @@ import { Tile } from "@/components/Tile";
 import { Toast } from "@/components/Toast";
 import { parseProfileForm } from "@/lib/domain/profile";
 import { computeProfileView, type ProfileContext } from "@/lib/domain/profile-view";
+import type { ProfileFormValues } from "./form-values";
 import { enCA } from "@/lib/i18n/en-CA";
 import { PACE_OPTIONS } from "@/lib/rules/config";
 import { saveProfileAction } from "./actions";
@@ -16,16 +17,8 @@ import { saveProfileAction } from "./actions";
 const t = enCA.profile;
 const f = enCA.format;
 
-export type ProfileFormValues = {
-  sex: string;
-  ageYears: string;
-  heightCm: string;
-  startWeightKg: string;
-  activity: string;
-  goalWeightKg: string;
-  pace: string;
-};
 type Field = keyof ProfileFormValues;
+
 
 const without = (errors: Record<string, string>, field: string) => Object.fromEntries(Object.entries(errors).filter(([k]) => k !== field));
 
@@ -85,7 +78,27 @@ function NumberField({
  * Profile's three numbered sections, the example card and the support card. The numbers are worked out here as the person types
  * (the same rules the server runs); each change is saved when a box is left or a choice is tapped, with a small "Saved".
  */
-export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: ProfileFormValues; eligibleConfirmed: boolean; context: ProfileContext }) {
+export type ExampleControls = {
+  /** The simulated example is showing (CS-21). */
+  showing: boolean;
+  load?: () => Promise<void>;
+  startFresh?: () => Promise<void>;
+};
+
+export function ProfileForm({
+  initial,
+  eligibleConfirmed,
+  context,
+  example = { showing: false },
+  readOnly = false,
+}: {
+  initial: ProfileFormValues;
+  eligibleConfirmed: boolean;
+  context: ProfileContext;
+  example?: ExampleControls;
+  /** The simulated example: its person is shown, nothing can be changed or saved. */
+  readOnly?: boolean;
+}) {
   const [values, setValues] = useState(initial);
   // The latest values, for saving from a handler that may run before the next render (typing, then leaving the box at once).
   const latest = useRef(initial);
@@ -144,6 +157,7 @@ export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: 
   }
 
   function save(next: ProfileFormValues, nextEligible: boolean) {
+    if (readOnly) return;
     const s = saving.current;
     if (s.inFlight) {
       s.queued = { values: next, eligible: nextEligible };
@@ -165,6 +179,7 @@ export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: 
 
   return (
     <div className="flex flex-col gap-8">
+      <fieldset disabled={readOnly} className="flex flex-col gap-8 disabled:opacity-90">
       <NumberedSection number={1} title={t.about.title} subtitle={t.about.subtitle}>
         <Segmented
           name="sex"
@@ -198,7 +213,7 @@ export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: 
       </NumberedSection>
 
       <NumberedSection number={2} title={t.goal.title} subtitle={t.goal.subtitle}>
-        {!eligible ? (
+        {!eligible && !readOnly ? (
           <div className="flex flex-col gap-1">
             <label className="flex min-h-touch items-start gap-3 text-body">
               <input
@@ -244,6 +259,8 @@ export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: 
         </p>
       </NumberedSection>
 
+      </fieldset>
+
       <NumberedSection number={3} title={t.numbers.title} subtitle={t.numbers.subtitle}>
         <Card dark data-testid="daily-numbers" className="flex flex-col gap-4">
           {!n ? (
@@ -284,16 +301,28 @@ export function ProfileForm({ initial, eligibleConfirmed, context }: { initial: 
         </Card>
       </NumberedSection>
 
-      <Card className="flex flex-col gap-3">
+      <Card className="flex flex-col gap-3" data-testid="example-card">
         <h2 className="font-title text-xl font-bold">{t.example.title}</h2>
-        <p className="text-muted">{t.example.fresh}</p>
-        {/* T20 brings the simulated example; until then both buttons are off. */}
-        <Button variant="secondary" fullWidth disabled>
-          {t.example.load}
-        </Button>
-        <Button variant="dark" fullWidth disabled>
-          {t.example.startFresh}
-        </Button>
+        <p className="text-muted">{example.showing ? t.example.viewing : t.example.fresh}</p>
+        {/* CS-21: Load writes the example as demo rows; Start fresh deletes only those. In /demo there is no account: sign in. */}
+        {example.load ? (
+          <form action={example.load}>
+            <Button type="submit" variant="secondary" fullWidth disabled={example.showing}>
+              {t.example.load}
+            </Button>
+          </form>
+        ) : null}
+        {example.startFresh ? (
+          <form action={example.startFresh}>
+            <Button type="submit" variant="dark" fullWidth disabled={!example.showing}>
+              {t.example.startFresh}
+            </Button>
+          </form>
+        ) : (
+          <ButtonLink href="/sign-in" variant="dark" fullWidth>
+            {enCA.demo.signIn}
+          </ButtonLink>
+        )}
       </Card>
 
       <Card className="flex flex-col gap-3">

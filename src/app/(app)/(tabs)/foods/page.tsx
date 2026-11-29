@@ -4,12 +4,17 @@ import { QUICK_FOODS } from "@/lib/catalog/quick-foods";
 import { listFoods } from "@/lib/db/liked-foods";
 import { enCA } from "@/lib/i18n/en-CA";
 import { quickChips } from "@/lib/rules/foods";
+import { DEMO_FOODS } from "@/lib/demo/example";
 import { FoodListEditor } from "../../FoodListEditor";
+import { FoodsReadOnly } from "../../FoodsReadOnly";
+import { loadPerson } from "../../person";
 
 // Foods (DESIGN.md "Screens"; CS-18): add a food, the common foods not yet on the list, and My food list. The same actions as
 // Start (T07); the meal ideas on Today come from this list (CS-17).
 export default async function FoodsPage() {
   const user = await requireUser();
+  const person = await loadPerson(user.id);
+  if (person.demo) return <FoodsReadOnly foods={DEMO_FOODS} />;
   const foods = await listFoods(user.id);
   return (
     <>

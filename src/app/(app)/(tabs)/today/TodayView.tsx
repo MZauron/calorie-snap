@@ -39,6 +39,7 @@ export function TodayView({
   context,
   initialMeals,
   ideas,
+  readOnly = false,
 }: {
   zone: string;
   fields: ProfileFields;
@@ -46,6 +47,8 @@ export function TodayView({
   initialMeals: MealRow[];
   /** CS-17, worked out on the server for what was left when the page loaded (a change reloads it). */
   ideas: IdeasDecision;
+  /** The simulated example (CS-21): everything shows, nothing can be changed. */
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const [meals, setMeals] = useState(initialMeals);
@@ -78,9 +81,9 @@ export function TodayView({
   // The day is the person's day: if this browser is in another zone than the one saved, save it and show that day.
   useEffect(() => {
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (!browserZone || browserZone === zone) return;
+    if (readOnly || !browserZone || browserZone === zone) return;
     void syncTimezoneAction(browserZone).then((changed) => changed && router.refresh());
-  }, [zone, router]);
+  }, [zone, router, readOnly]);
 
   useEffect(() => {
     if (!notice) return;
@@ -162,23 +165,27 @@ export function TodayView({
             </Card>
           ) : null}
 
-          <MealIdeas decision={ideas} kcalLeft={summary.left} today={context.today} zone={zone} />
+          <MealIdeas decision={ideas} kcalLeft={summary.left} today={context.today} zone={zone} readOnly={readOnly} />
         </>
       )}
 
       <Card className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-title text-xl font-bold">{t.log}</h2>
-          <ButtonLink href="/scan" compact variant="secondary" aria-label={t.addFoodLabel}>
-            {t.addFood}
-          </ButtonLink>
+          {readOnly ? null : (
+            <ButtonLink href="/scan" compact variant="secondary" aria-label={t.addFoodLabel}>
+              {t.addFood}
+            </ButtonLink>
+          )}
         </div>
         {meals.length === 0 ? (
           <div className="flex flex-col gap-3 py-2">
             <p className="text-muted">{t.empty}</p>
-            <ButtonLink href="/scan" variant="main" fullWidth>
-              {t.snap}
-            </ButtonLink>
+            {readOnly ? null : (
+              <ButtonLink href="/scan" variant="main" fullWidth>
+                {t.snap}
+              </ButtonLink>
+            )}
           </div>
         ) : (
           <ul>
@@ -188,7 +195,7 @@ export function TodayView({
                   title={meal.name}
                   detail={t.mealDetail(t.mealType[meal.mealType], f.clock(localMinutes(new Date(meal.eatenAt), zone)), g(meal.protein), g(meal.carbs), g(meal.fat))}
                   value={t.kcal(meal.kcal)}
-                  onRemove={() => void remove(meal)}
+                  onRemove={readOnly ? undefined : () => void remove(meal)}
                 />
               </li>
             ))}
