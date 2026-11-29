@@ -54,10 +54,26 @@ export const enCA = {
   },
   start: {
     title: "What do you like to eat?",
-    placeholder: "Your food list is coming soon.",
+    intro: "Add the foods you enjoy to your list. You can change it any time in the Foods tab.",
     eligibility: "For adults 18+. Not for use during pregnancy or breastfeeding.",
     continue: "Continue",
+    saveList: "Save my list",
+    justLooking: "Just looking? See a simulated example",
     skip: "Skip for now",
+  },
+  foodList: {
+    addLabel: "Add a food",
+    addPlaceholder: "e.g. chicken, rice, bananas",
+    add: "Add",
+    added: (name: string) => `Added: ${name}`,
+    listTitle: (count: number) => `My food list · ${count} ${count === 1 ? "food" : "foods"}`,
+    nothingYet: "Nothing yet.",
+    tapToAdd: "Or tap to add",
+  },
+  demo: {
+    title: "Simulated example",
+    placeholder: "The simulated example is coming soon.",
+    back: "Back",
   },
   today: {
     title: "Today",
