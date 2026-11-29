@@ -21,4 +21,10 @@ describe("en-CA formatters", () => {
     expect(enCA.format.monthDay("2026-09-29")).toBe("Sep 29");
     expect(enCA.format.monthDayYear("2027-03-01")).toBe("Mar 1, 2027");
   });
+
+  it("You like … (CS-17)", () => {
+    expect(enCA.today.youLike(["Chicken", "Rice"])).toBe("You like chicken & rice");
+    expect(enCA.today.youLike(["Chicken", "Rice", "Greek yogurt"])).toBe("You like chicken, rice & greek yogurt");
+    expect(enCA.today.youLike(["Salmon"])).toBe("You like salmon");
+  });
 });

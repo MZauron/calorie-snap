@@ -161,6 +161,17 @@ Unless a case says otherwise: kcal are per day, weights in kg, heights in cm, `t
 | CS-16a | Toronto 3:59 / 4:00 / 8:10 / 10:59 / 11:00 / 14:59 / 15:00 / 17:00 / 21:29 / 21:30 / 22:00 | Snack / Breakfast / Breakfast / Breakfast / Lunch / Lunch / Snack / Dinner / Dinner / Snack / Snack |
 | CS-16b | 2026-11-24 16:30 UTC in Toronto / in Vancouver | Lunch (11:30) / Breakfast (8:30) |
 
+## CS-17 Meal ideas
+| Id | Input | Expected |
+| --- | --- | --- |
+| CS-17a | Likes chicken & rice, 1030 kcal left | Only ideas that use a liked food, each 150 to 1030 kcal |
+| CS-17b | 140 kcal left / −200 (over) | "Nothing big left today" |
+| CS-17c | No foods on the list | "Add foods you like to get ideas" |
+| CS-17d | Likes chicken, rice & pasta; 64 g protein left / 10 g left | Most protein per kcal first / most liked foods first |
+| CS-17e | 520 kcal with 35 g protein / 450 kcal with 42 g / 300 kcal with 10 g | Balanced / High protein / Light |
+| CS-17f | Likes "Chicken breast" and "Rice" | The prototype's fried rice says "You like Chicken breast & Rice" |
+| CS-17g | Three ideas; Suggest another four times | 1, 2, 3, then 1 again |
+
 ## CS-18 Food list
 | Id | Input | Expected |
 | --- | --- | --- |

@@ -135,3 +135,16 @@ describe("what the page sends", () => {
     expect((await addMeal(s, ALEX, "apple", LUNCHTIME, ZONE, newId)).decision.ok).toBe(false);
   });
 });
+
+describe("Log this (Q7)", () => {
+  it("adds a meal idea with the built-in numbers, scaled by the portion, as an idea", async () => {
+    const s = store();
+    expect((await addMeal(s, ALEX, { kind: "idea", ideaId: "chicken-fried-rice", portion: 1, mealType: "dinner", kcal: 1 }, LUNCHTIME, ZONE, newId)).decision.ok).toBe(true);
+    expect(s.saved[0]!.meal).toMatchObject({ name: "Light chicken fried rice", kcal: 520, protein: 35, carbs: 60, fat: 14, source: "idea", mealType: "dinner", items: [{ origin: "catalog", amount: "1 serving" }] });
+    await addMeal(s, ALEX, { kind: "idea", ideaId: "chicken-fried-rice", portion: 0.5 }, LUNCHTIME, ZONE, newId);
+    expect(s.saved[1]!.meal).toMatchObject({ kcal: 260, portion: 0.5, items: [{ amount: "0.5 × 1 serving" }] });
+  });
+  it("refuses an idea that isn't one", async () => {
+    expect((await addMeal(store(), ALEX, { kind: "idea", ideaId: "x", portion: 1 }, LUNCHTIME, ZONE, newId)).decision.errors).toEqual([{ code: "MEAL_INVALID", field: "ideaId" }]);
+  });
+});

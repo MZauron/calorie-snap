@@ -3,6 +3,7 @@
 // meal here, the rules check them, and the meal is saved for the signed-in user on their day.
 import { z } from "zod";
 import { findFood, type CatalogFood } from "@/lib/catalog/foods";
+import { findMealTemplate } from "@/lib/catalog/meals";
 import { roundTo } from "@/lib/rules/config";
 import { checkMeal } from "@/lib/rules/meals";
 import { localDate } from "@/lib/rules/time";
@@ -15,6 +16,7 @@ export const addMealInputSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("catalog"), foodId: z.string().max(100), portion: z.number(), mealType }),
   z.object({ kind: z.literal("quick"), name: z.string().max(200), kcal: z.number(), portion: z.number(), mealType }),
   z.object({ kind: z.literal("recent"), mealId: z.uuid(), mealType }),
+  z.object({ kind: z.literal("idea"), ideaId: z.string().max(60), portion: z.number(), mealType }),
 ]);
 export type AddMealInput = z.infer<typeof addMealInputSchema>;
 
@@ -67,6 +69,19 @@ export async function addMeal(
     meal = { ...base, name, ...scale({ kcal: input.kcal, protein: 0, carbs: 0, fat: 0 }, input.portion), portion: input.portion, source: "quick_add", items: [] };
     // Quick add's own rule: the kcal typed must be a whole number of at least 1 (CS-19), before the portion.
     if (!Number.isInteger(input.kcal)) return { decision: refuse({ code: "MEAL_INVALID", field: "kcal" }) };
+  } else if (input.kind === "idea") {
+    // Q7: Log this. The numbers come from the built-in idea, never from the page.
+    const idea = findMealTemplate(input.ideaId);
+    if (!idea) return { decision: refuse({ code: "MEAL_INVALID", field: "ideaId" }) };
+    const totals = scale(idea, input.portion);
+    meal = {
+      ...base,
+      name: idea.name,
+      ...totals,
+      portion: input.portion,
+      source: "idea",
+      items: [{ position: 0, name: idea.name, amount: amountFor({ portion: "1 serving" }, input.portion), ...totals, origin: "catalog" }],
+    };
   } else {
     const previous = await store.getMeal(userId, input.mealId);
     if (!previous) return { decision: refuse({ code: "MEAL_INVALID", field: "mealId" }) };

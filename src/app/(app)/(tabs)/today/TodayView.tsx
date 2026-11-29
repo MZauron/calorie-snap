@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Button, ButtonLink } from "@/components/Button";
+import { ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { MacroBar } from "@/components/MacroBar";
 import { Ring } from "@/components/Ring";
@@ -13,8 +13,10 @@ import type { ProfileContext, ProfileFields } from "@/lib/domain/profile-view";
 import { computeToday } from "@/lib/domain/today-view";
 import { enCA } from "@/lib/i18n/en-CA";
 import { localMinutes } from "@/lib/rules/time";
+import type { IdeasDecision } from "@/lib/rules/ideas";
 import type { ProteinProgress, TargetProgress } from "@/lib/rules/today";
 import { removeMealAction, restoreMealAction, syncTimezoneAction } from "./actions";
+import { MealIdeas } from "./MealIdeas";
 
 const t = enCA.today;
 const f = enCA.format;
@@ -36,11 +38,14 @@ export function TodayView({
   fields,
   context,
   initialMeals,
+  ideas,
 }: {
   zone: string;
   fields: ProfileFields;
   context: ProfileContext;
   initialMeals: MealRow[];
+  /** CS-17, worked out on the server for what was left when the page loaded (a change reloads it). */
+  ideas: IdeasDecision;
 }) {
   const router = useRouter();
   const [meals, setMeals] = useState(initialMeals);
@@ -157,14 +162,7 @@ export function TodayView({
             </Card>
           ) : null}
 
-          <Card className="flex flex-col gap-3">
-            <h2 className="font-title text-xl font-bold">{t.suggestions}</h2>
-            {summary.left > 0 ? <p className="text-[15px] text-muted">{t.suggestionsLine(summary.left)}</p> : null}
-            {/* T18 brings the ideas (CS-17); until then the button is off. */}
-            <Button variant="secondary" fullWidth disabled>
-              {t.suggest}
-            </Button>
-          </Card>
+          <MealIdeas decision={ideas} kcalLeft={summary.left} today={context.today} zone={zone} />
         </>
       )}
 

@@ -99,7 +99,7 @@ Estimates are session time (1–2 h each).
   Daily history rows (Under / Over / Too low / Not logged, deficit, ›, the streak badge) and `/progress/day/[date]`: eaten / limit, the safe-minimum box on Too low days, deficit and fat burned, macros with "short", What you ate. Edit or remove a meal there (Q18).
   Done when: tests cover CS-10b, CS-12a, CS-12b; a day of another user returns 404.
 
-- [ ] **T18 Meal ideas** [phone]
+- [x] **T18 Meal ideas** [phone] — done 2026-11-29. 45 built-in ideas in `src/lib/catalog/meals.ts` (typical values, checked like the food list); an idea counts when it uses at least one liked food. Tags: High protein at 30% of kcal from protein, Light at 400 kcal or less, else Balanced (build decision). The ideas shown today are kept in the browser (ids only) so Suggest another doesn't repeat until all are shown. `AI_MODE=live` answers nothing until T12, which falls back to the built-in ideas. Copy I wrote: the "None of the ideas … fit" line.
   Suggest a meal / Suggest another on Today (CS-17): `integrations/ai` (fake: deterministic picks from built-in templates in `src/lib/catalog/meals.ts` that combine liked foods), the card (tag, name, kcal, "You like X & Y", macros), **Log this** (Q7) into the review card. Not repeated within the day until all are shown.
   Done when: tests cover "fits kcal left", the < 150 kcal message, no food list, the protein-gap preference, and Log this.
 
