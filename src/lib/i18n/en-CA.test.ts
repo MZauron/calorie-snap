@@ -16,4 +16,9 @@ describe("en-CA formatters", () => {
       "11:59 PM",
     ]);
   });
+
+  it("short dates for the chart and the projection", () => {
+    expect(enCA.format.monthDay("2026-09-29")).toBe("Sep 29");
+    expect(enCA.format.monthDayYear("2027-03-01")).toBe("Mar 1, 2027");
+  });
 });

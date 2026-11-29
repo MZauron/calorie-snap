@@ -104,6 +104,8 @@ Unless a case says otherwise: kcal are per day, weights in kg, heights in cm, `t
 | CS-11f | **worked** Start 86.0, est. 81.8, goal 75 | 38% of the way, about 6.8 kg to go |
 | CS-11g | Start 86.0 on 2026-09-29, pace 0.5, goal 75, on 2028-01-01 | Plan 75.0 (never below the goal) |
 | CS-11h | Deficits 1050, 930, 1060, 490, 1345, 1120 | Average 999 kcal |
+| CS-11i | Start 86.0 on 2026-09-29, pace 0.5, goal 75 | The Plan line reaches 75 on 2027-03-02 (22 weeks = 154 days) |
+| CS-11j | Start 86.0 on 11-01, check-in 85.0 on 11-03, 770 kcal deficits logged on 11-01, 11-03 and 11-04, today 11-05 | You line 86.0, 85.9, 85.0, 84.9, 84.8 |
 
 ## CS-12 Day status and the streak
 | Id | Input | Expected |
