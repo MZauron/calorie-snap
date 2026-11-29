@@ -40,7 +40,8 @@ test("Today: empty, then the prototype's day (1030 kcal left), × and Undo, then
   await expect(ring).toContainText("Ends near 550 if you eat to your limit");
   await expect(page.getByRole("progressbar", { name: "Protein" })).toHaveAttribute("aria-valuetext", "71 / 135 g · 64 g to go");
   await expect(page.getByText("You still need 64 g protein in 1030 kcal.", { exact: false })).toBeVisible();
-  await expect(page.getByText("From foods you like · each fits your 1030 kcal left")).toBeVisible();
+  // No foods on the list yet: the ideas card asks for some (CS-17; T18).
+  await expect(page.getByTestId("meal-ideas")).toContainText("Add foods you like to get ideas");
   await expect(page.getByText(/Lunch · \d{1,2}:\d\d [AP]M · P 42g · C 68g · F 18g/)).toBeVisible();
   expect(await smallTargets(page)).toEqual([]);
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
