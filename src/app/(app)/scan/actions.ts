@@ -6,7 +6,13 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-user";
 import * as meals from "@/lib/db/meals";
 import { getProfile } from "@/lib/db/profiles";
+import { env } from "@/env";
+import * as scans from "@/lib/db/scans";
+import { noteAi } from "@/lib/integrations/ai";
+import { vision } from "@/lib/integrations/vision";
 import { addMeal } from "@/lib/domain/add-meal";
+import { estimatePhoto, reestimateWithNote, saveEstimate } from "@/lib/domain/scan";
+import type { Estimate, FoodValues } from "@/lib/rules/estimate";
 import { enCA } from "@/lib/i18n/en-CA";
 import { DEFAULT_TIMEZONE } from "@/lib/rules/config";
 
@@ -24,4 +30,38 @@ export async function addMealAction(input: unknown): Promise<AddMealResult> {
 export async function addRecentAction(form: FormData): Promise<void> {
   await addMealAction({ kind: "recent", mealId: String(form.get("mealId") ?? "") });
   redirect("/scan");
+}
+
+// ---------------------------------------------------------------------------
+// The photo (T11)
+// ---------------------------------------------------------------------------
+
+export type EstimateActionResult = { ok: true; estimate: Estimate } | { ok: false; message: string; code: string };
+
+/** The photo in, the estimate out. The photo stays in memory and goes only to the vision integration (Q3). */
+export async function estimatePhotoAction(form: FormData): Promise<EstimateActionResult> {
+  const user = await requireUser();
+  const file = form.get("photo");
+  const photo = file instanceof File ? { bytes: new Uint8Array(await file.arrayBuffer()), mediaType: file.type } : { bytes: new Uint8Array(0), mediaType: "" };
+  const zone = (await getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
+  const result = await estimatePhoto({ scans, vision: vision(), scansPerDay: env.SCANS_PER_DAY }, user.id, photo, new Date(), zone);
+  if (result.ok) return result;
+  console.info(`[scan] ${result.code}`);
+  return { ok: false, code: result.code, message: enCA.errors[result.code] };
+}
+
+/** A typed note the rules can't apply: the items and the note only go to the model. null: keep the note on its own. */
+export async function reestimateNoteAction(name: string, items: unknown, note: string): Promise<FoodValues[] | null> {
+  await requireUser();
+  return reestimateWithNote(noteAi(), String(name), items, String(note));
+}
+
+/** Add to today from the estimate card. */
+export async function saveEstimateAction(estimate: unknown, mealType: string): Promise<AddMealResult> {
+  const user = await requireUser();
+  const zone = (await getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
+  const type = (["breakfast", "lunch", "dinner", "snack"] as const).find((m) => m === mealType);
+  const decision = await saveEstimate(meals, user.id, estimate, type, new Date(), zone);
+  if (!decision.ok) return { error: enCA.errors.MEAL_INVALID };
+  redirect("/today");
 }

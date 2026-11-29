@@ -32,6 +32,9 @@ export type ItemOrigin = "model" | "swap" | "added" | "adjustment" | "catalog";
 export type FoodValues = { name: string; amount: string | null; kcal: number; protein: number; carbs: number; fat: number };
 export type EstimateItem = FoodValues & { origin: ItemOrigin; swap: FoodValues | null };
 
+/** Just the food of an item (what a model sees; what a note re-estimate gets back). */
+export const foodValues = ({ name, amount, kcal, protein, carbs, fat }: FoodValues): FoodValues => ({ name, amount, kcal, protein, carbs, fat });
+
 export type Estimate = {
   name: string;
   confidence: number;

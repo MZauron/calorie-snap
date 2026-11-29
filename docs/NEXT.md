@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** T11 (Q3 and Q8 have defaults; T11 uses the fake estimate, so no Anthropic key yet). Staging is live on Railway, with sign-in emails through Resend (T04). Q3 and Q8 should be answered before T11.
+- **Next:** batch A (owner, 2026-11-29): T11, T14, T15, T16, T17. **Batches:** the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -69,7 +69,7 @@ Estimates are session time (1–2 h each).
   Scan → Forgot a photo? Add it manually: search over the built-in catalogue (Q9; ~300 foods in `src/lib/catalog/foods.ts` with name, portion, kcal, P C F), Popular foods, Or log a recent meal (last 10 distinct meals, + adds again), Quick add (name + kcal). A picked food opens the review card: portion (CS-15 steps), Which meal? (CS-16), "After this you'll have N kcal left", Add to today. Server action `addMeal` (CS-19).
   Done when: tests cover search ranking (prefix first), quick add validation, portion maths, meal type by time, and that `addMeal` ignores a client-sent user id; the meal shows on Today.
 
-- [ ] **T11 Scan with the fake estimate** [phone]
+- [x] **T11 Scan with the fake estimate** [phone] — done 2026-11-29, except the check on a real phone camera (the owner's, on staging: staging runs the fake estimate until T12). The fake picks its reply by the photo's size (width + height) so tests can choose; the dashed add chips' numbers are defaults in `src/lib/catalog/add-chips.ts`; the portion buttons are named "Increase/Decrease portion" so they don't clash with the note chips. `VISION_MODE=live` answers "failed" until T12, which sends the person to Add it manually.
   The Scan screen: framing hint, shutter (file input with `capture="environment"`), Upload, Cancel; client-side shrink to 1568 px JPEG; server action `estimatePhoto` → rate limit (Q8) → `integrations/vision` (fake returns fixed estimates by a hash of the image, including a low-confidence one and a no-food one) → `estimate.ts` validation → the estimate card: confidence line, name, kcal, macro tiles, What we found (× and Swap), add chips, note chips, typed note (+N kcal handled by rules; other text → `integrations/ai` re-estimate, fake echoes a fixed change), Apply note lines, portion, meal, Retake, Add to today. One `scans` row per attempt; the photo is never written anywhere.
   Done when: tests cover CS-14 (clamping, low confidence, no food, limit reached), CS-15a (pizza 520 → 640 with Cooked in oil), every chip, Swap, ×, portion; a test asserts no `fs`/Storage call exists on the scan path; works on a real iPhone and Android camera in staging (or the laptop's local URL over the LAN).
 

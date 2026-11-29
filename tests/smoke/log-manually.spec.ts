@@ -31,7 +31,7 @@ test("log by search, by quick add and again from a recent meal; each shows on To
   // The review card: 1.25 × an apple is 119 kcal; Snack; "After this you'll have 2101 kcal left."
   const card = page.getByTestId("review-card");
   await expect(card.getByTestId("review-kcal")).toContainText("95");
-  await card.getByRole("button", { name: "Bigger portion" }).click();
+  await card.getByRole("button", { name: "Increase portion" }).click();
   await expect(card.getByTestId("review-kcal")).toContainText("119");
   await card.getByText("Snack", { exact: true }).click();
   await expect(card).toContainText("After this you'll have 2101 kcal left.");

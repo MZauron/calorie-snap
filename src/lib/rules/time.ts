@@ -73,3 +73,10 @@ export function wholeYearsBetween(from: IsoDate, to: IsoDate): number {
 
 /** Day of the week, 0 = Sunday … 6 = Saturday. */
 export const weekday = (date: IsoDate): number => new Date(toUtcMs(date)).getUTCDay();
+
+/** The instant a calendar day starts in a zone (local midnight; with daylight saving, the first instant of that day). */
+export function startOfDay(date: IsoDate, zone: string): Date {
+  if (!isValidZone(zone)) throw new Error("Unknown time zone");
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(new TZDate(y, m - 1, d, 0, 0, 0, zone).getTime());
+}

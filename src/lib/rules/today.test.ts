@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDate, addDays, daysBetween } from "./time";
+import { localDate, addDays, daysBetween, startOfDay } from "./time";
 import { macroProgress, mealTypeAt, proteinTip, todaySummary } from "./today";
 
 describe("CS-08 today", () => {
@@ -23,6 +23,9 @@ describe("CS-08 today", () => {
     expect(addDays("2027-03-14", 1)).toBe("2027-03-15");
     expect(addDays("2026-11-01", 1)).toBe("2026-11-02");
     expect(localDate(new Date("2027-03-14T07:30:00Z"), "America/Toronto")).toBe("2027-03-14");
+    expect(startOfDay("2026-11-24", "America/Toronto").toISOString()).toBe("2026-11-24T05:00:00.000Z");
+    expect(startOfDay("2027-03-14", "America/Toronto").toISOString()).toBe("2027-03-14T05:00:00.000Z");
+    expect(startOfDay("2027-03-15", "America/Toronto").toISOString()).toBe("2027-03-15T04:00:00.000Z");
   });
 });
 

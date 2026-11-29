@@ -26,4 +26,11 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, SITE_PASSWORD: "long-enough" }).SITE_PASSWORD).toBe("long-enough");
     expect(() => parseEnv({ ...valid, SITE_PASSWORD: "short" })).toThrow(/SITE_PASSWORD/);
   });
+
+  it("defaults the photo estimate and the AI to the fakes, and 30 scans a day (Q8)", () => {
+    const env = parseEnv(valid);
+    expect([env.VISION_MODE, env.AI_MODE, env.SCANS_PER_DAY, env.ANTHROPIC_API_KEY]).toEqual(["fake", "fake", 30, undefined]);
+    expect(parseEnv({ ...valid, SCANS_PER_DAY: "5", ANTHROPIC_API_KEY: "" })).toMatchObject({ SCANS_PER_DAY: 5, ANTHROPIC_API_KEY: undefined });
+    expect(() => parseEnv({ ...valid, VISION_MODE: "magic" })).toThrow(/VISION_MODE/);
+  });
 });
