@@ -104,9 +104,10 @@ export const enCA = {
     tapToAdd: "Or tap to add",
   },
   demo: {
-    title: "Simulated example",
-    placeholder: "The simulated example is coming soon.",
-    back: "Back",
+    banner: "Simulated example with sample data",
+    startFresh: "Start fresh",
+    signIn: "Sign in to start",
+    readOnly: "This is the simulated example. Start fresh to log your own meals.",
   },
   today: {
     title: "Today",
@@ -395,6 +396,7 @@ export const enCA = {
     example: {
       title: "Example data",
       fresh: "You are starting from scratch. Load the example to see how the app looks after a few weeks.",
+      viewing: "You are viewing a simulated example: 8 weeks of sample meals and check-ins. Start fresh to clear it and begin today.",
       load: "Load simulated example",
       startFresh: "Start fresh",
     },

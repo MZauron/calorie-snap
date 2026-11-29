@@ -3,13 +3,13 @@ import "server-only";
 import type { IsoDate } from "@/lib/rules/types";
 import { adminClient } from "./admin";
 
-/** Real days with at least one meal, from `since` on, oldest first: what the estimated weight counts (Q13). */
-export async function loggedDays(userId: string, since: IsoDate): Promise<{ date: IsoDate; eaten: number }[]> {
+/** Days with at least one meal (real, or the example's), from `since` on, oldest first: what the estimated weight counts (Q13). */
+export async function loggedDays(userId: string, since: IsoDate, demo = false): Promise<{ date: IsoDate; eaten: number }[]> {
   const { data, error } = await adminClient()
     .from("daily_totals")
     .select("local_date, kcal, meals")
     .eq("user_id", userId)
-    .eq("is_demo", false)
+    .eq("is_demo", demo)
     .gte("local_date", since)
     .order("local_date", { ascending: true });
   if (error) throw new Error(`daily_totals read failed: ${error.code}`);

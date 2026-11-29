@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const SIGNED_IN = "aaaaaaaa-0000-4000-8000-000000000001";
 const OTHER = "bbbbbbbb-0000-4000-8000-000000000002";
 const store = { deleteMeal: vi.fn(async () => null), insertMeal: vi.fn(async () => "inserted" as const), listMealsForDay: vi.fn() };
-vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }) }));
+vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: SIGNED_IN }), requireEditableUser: async () => ({ id: SIGNED_IN }) }));
 vi.mock("@/lib/db/meals", () => store);
 vi.mock("@/lib/db/profiles", () => ({ getProfile: async () => ({ id: SIGNED_IN, timezone: "America/Toronto", eligibleConfirmedAt: null }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

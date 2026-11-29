@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { enCA } from "@/lib/i18n/en-CA";
 
 const setEligibleConfirmedAt = vi.fn(async () => {});
-vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: "signed-in-user" }) }));
+vi.mock("@/lib/auth/require-user", () => ({ requireUser: async () => ({ id: "signed-in-user" }), requireEditableUser: async () => ({ id: "signed-in-user" }) }));
 vi.mock("@/lib/db/profiles", () => ({
   getProfile: vi.fn(),
   insertProfile: vi.fn(),

@@ -37,10 +37,14 @@ const ICONS: Record<TabId, React.ReactNode> = {
   ),
 };
 
-/** Which tab a path belongs to (the day detail lives under Progress). */
+/** Which tab a path belongs to (the day detail lives under Progress). `/demo` paths map to the same tabs. */
 export function activeTab(pathname: string): TabId | null {
-  return TABS.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.id ?? null;
+  const path = pathname === "/demo" ? "/today" : pathname.startsWith("/demo/") ? pathname.slice("/demo".length) : pathname;
+  return TABS.find((t) => path === t.href || path.startsWith(`${t.href}/`))?.id ?? null;
 }
+
+/** The tab's address: in /demo (CS-21) the same screens live under /demo, with Today at /demo itself. */
+const hrefIn = (href: string, demo: boolean) => (!demo ? href : href === "/today" ? "/demo" : `/demo${href}`);
 
 function TabLink({ id, href, active }: { id: TabId; href: string; active: boolean }) {
   return (
@@ -64,17 +68,18 @@ function TabLink({ id, href, active }: { id: TabId; href: string; active: boolea
  * The bar on every main screen (DESIGN.md "Screens"): Today, Progress, a raised round green Scan button in the middle, Foods,
  * Profile. The active tab is green. The Scan button is a link named "Snap your food", in the tab order between Progress and Foods.
  */
-export function BottomBar() {
+export function BottomBar({ demo = false }: { demo?: boolean }) {
   const active = activeTab(usePathname());
   return (
     <nav aria-label={enCA.tabs.label} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex max-w-md items-end gap-1 px-2 pt-1.5 pb-1.5">
         {TABS.slice(0, 2).map((tab) => (
-          <TabLink key={tab.id} {...tab} active={active === tab.id} />
+          <TabLink key={tab.id} id={tab.id} href={hrefIn(tab.href, demo)} active={active === tab.id} />
         ))}
         <div className="flex flex-1 justify-center">
           <Link
-            href="/scan"
+            // In /demo there is no account to log to: the camera asks to sign in.
+            href={demo ? "/sign-in" : "/scan"}
             aria-label={enCA.tabs.scan}
             className="-mt-7 flex size-16 items-center justify-center rounded-full bg-primary text-white ring-4 ring-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
@@ -85,7 +90,7 @@ export function BottomBar() {
           </Link>
         </div>
         {TABS.slice(2).map((tab) => (
-          <TabLink key={tab.id} {...tab} active={active === tab.id} />
+          <TabLink key={tab.id} id={tab.id} href={hrefIn(tab.href, demo)} active={active === tab.id} />
         ))}
       </div>
     </nav>

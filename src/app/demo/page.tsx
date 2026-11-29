@@ -1,17 +1,17 @@
-import { ButtonLink } from "@/components/Button";
-import { Card } from "@/components/Card";
-import { enCA } from "@/lib/i18n/en-CA";
+import { MEAL_TEMPLATES } from "@/lib/catalog/meals";
+import { computeToday } from "@/lib/domain/today-view";
+import { mealIdeas } from "@/lib/rules/ideas";
+import { TodayView } from "../(app)/(tabs)/today/TodayView";
+import { DEMO_ZONE, demoMealsOn, demoToday } from "./data";
 
-// The simulated example (CS-21), no account needed and outside the staging curtain. A placeholder until T20.
-export default function DemoPage() {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-10 pt-10">
-      <p className="w-fit rounded-chip bg-sample px-3 py-1 text-label font-semibold text-sample-text">{enCA.demo.title}</p>
-      <h1 className="font-title text-title font-bold leading-tight tracking-tight">{enCA.app.name}</h1>
-      <Card className="text-muted">{enCA.demo.placeholder}</Card>
-      <ButtonLink href="/" fullWidth>
-        {enCA.demo.back}
-      </ButtonLink>
-    </main>
-  );
+export const dynamic = "force-dynamic";
+
+// Today in the simulated example: 1190 of 2220 kcal eaten, 1030 left, as in the prototype.
+export default function DemoTodayPage() {
+  const { today, data, days } = demoToday();
+  const meals = demoMealsOn(data, today);
+  const context = { today, startDate: data.startDate, latestCheckIn: data.checkIns.at(-1)!, loggedDays: days };
+  const view = computeToday(data.fields, context, meals);
+  const ideas = mealIdeas({ templates: MEAL_TEMPLATES, liked: data.foods, kcalLeft: view.summary?.left ?? 0, proteinLeft: view.macros?.protein.toGo ?? 0 });
+  return <TodayView zone={DEMO_ZONE} fields={data.fields} context={context} initialMeals={meals} ideas={ideas} readOnly />;
 }

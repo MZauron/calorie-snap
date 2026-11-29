@@ -85,7 +85,7 @@ function Editor({ meal, onDone }: { meal: MealRow; onDone: (changed: boolean) =>
   );
 }
 
-export function DayDetail({ zone, meals, view }: { zone: string; meals: MealRow[]; view: DayView }) {
+export function DayDetail({ zone, meals, view, readOnly = false }: { zone: string; meals: MealRow[]; view: DayView; /** The simulated example. */ readOnly?: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: MealSnapshot } | null>(null);
@@ -137,9 +137,9 @@ export function DayDetail({ zone, meals, view }: { zone: string; meals: MealRow[
                 title={meal.name}
                 detail={td.mealDetail(td.mealType[meal.mealType], f.clock(localMinutes(new Date(meal.eatenAt), zone)), g(meal.protein), g(meal.carbs), g(meal.fat))}
                 value={td.kcal(meal.kcal)}
-                onRemove={view.editable ? () => void remove(meal) : undefined}
+                onRemove={view.editable && !readOnly ? () => void remove(meal) : undefined}
               />
-              {view.editable && editing !== meal.id ? (
+              {view.editable && !readOnly && editing !== meal.id ? (
                 <Button compact variant="secondary" className="mb-2 w-fit" aria-label={t.edit(meal.name)} onClick={() => setEditing(meal.id)}>
                   {enCA.day.editTitle}
                 </Button>

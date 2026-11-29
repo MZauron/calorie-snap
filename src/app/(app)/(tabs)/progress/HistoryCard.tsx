@@ -7,7 +7,7 @@ const t = enCA.progress;
 const f = enCA.format;
 
 /** Daily history (CS-12): a row a day with what was eaten, its status in words (orange for Over and Too low, never red), its deficit. */
-export function HistoryCard({ rows, streak, limit }: { rows: HistoryRow[]; streak: number; limit: number }) {
+export function HistoryCard({ rows, streak, limit, dayHref }: { rows: HistoryRow[]; streak: number; limit: number; dayHref: (date: string) => string }) {
   const max = Math.max(limit * 1.25, ...rows.map((r) => r.eaten ?? 0));
   return (
     <Card className="flex flex-col gap-2" data-testid="history">
@@ -22,7 +22,7 @@ export function HistoryCard({ rows, streak, limit }: { rows: HistoryRow[]; strea
           return (
             <li key={row.date} className="border-b border-line last:border-0">
               <Link
-                href={`/progress/day/${row.date}`}
+                href={dayHref(row.date)}
                 aria-label={t.rowLabel(f.dayTitle(row.date), row.eaten, status, row.deficit)}
                 className="grid min-h-touch grid-cols-[6.5rem_1fr_4.25rem_3.25rem_0.75rem] items-center gap-2 py-2 focus-visible:outline-2 focus-visible:outline-primary"
               >

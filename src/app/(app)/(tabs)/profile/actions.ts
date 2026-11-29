@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/lib/auth/require-user";
+import { requireEditableUser } from "@/lib/auth/require-user";
 import * as profiles from "@/lib/db/profiles";
 import * as weighIns from "@/lib/db/weigh-ins";
 import { saveProfile } from "@/lib/domain/profile";
@@ -14,7 +14,7 @@ const FIELDS = ["sex", "ageYears", "heightCm", "startWeightKg", "activity", "goa
 
 /** Profile's save on change. Only these fields are read; whose profile it is comes from the session. The rules run again here. */
 export async function saveProfileAction(input: Record<string, string>): Promise<SaveProfileResult> {
-  const user = await requireUser();
+  const user = await requireEditableUser();
   const form = Object.fromEntries(FIELDS.map((f) => [f, typeof input[f] === "string" ? input[f].slice(0, 20) : undefined]));
   const zone = (await profiles.getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
   const now = new Date();

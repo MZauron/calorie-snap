@@ -5,13 +5,13 @@ import type { MealRow, MealSnapshot } from "@/lib/domain/meals";
 import type { IsoDate } from "@/lib/rules/types";
 import { adminClient } from "./admin";
 
-/** The real (not demo) meals of one day in the user's zone, in the order they were eaten. */
-export async function listMealsForDay(userId: string, day: IsoDate): Promise<MealRow[]> {
+/** The meals of one day in the user's zone (real ones, or the simulated example's), in the order they were eaten. */
+export async function listMealsForDay(userId: string, day: IsoDate, demo = false): Promise<MealRow[]> {
   const { data, error } = await adminClient()
     .from("meals")
     .select("id, eaten_at, meal_type, name, kcal, protein_g, carbs_g, fat_g, portion")
     .eq("user_id", userId)
-    .eq("is_demo", false)
+    .eq("is_demo", demo)
     .eq("local_date", day)
     .order("eaten_at", { ascending: true })
     .order("id", { ascending: true });
@@ -81,12 +81,12 @@ export async function deleteMeal(userId: string, mealId: string): Promise<MealSn
 }
 
 /** "Or log a recent meal": the user's last `limit` real meals with different names (any case), newest first. */
-export async function recentMeals(userId: string, limit = 10): Promise<MealRow[]> {
+export async function recentMeals(userId: string, limit = 10, demo = false): Promise<MealRow[]> {
   const { data, error } = await adminClient()
     .from("meals")
     .select("id, eaten_at, meal_type, name, kcal, protein_g, carbs_g, fat_g")
     .eq("user_id", userId)
-    .eq("is_demo", false)
+    .eq("is_demo", demo)
     .order("eaten_at", { ascending: false })
     .limit(200);
   if (error) throw new Error(`meals read failed: ${error.code}`);
