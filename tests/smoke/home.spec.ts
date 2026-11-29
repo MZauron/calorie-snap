@@ -6,9 +6,10 @@ test("health answers, with the database reachable", async ({ request }) => {
   expect(await res.json()).toEqual({ ok: true, database: "reachable" });
 });
 
-test("the home placeholder renders at 375 px without sideways scrolling", async ({ page }) => {
+test("a signed-out visitor lands on sign-in, with no sideways scrolling at 375 px", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Calorie Snap" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
