@@ -1,4 +1,4 @@
-// T12 / Q8: the test photos through two models, for the owner to choose one. See tests/photos/README.md.
+// T12 / Q8: the test photos through two models, for comparing them. Optional: the owner started with Sonnet without it. See tests/photos/README.md.
 // Without --run it only checks the list. With --run it makes PAID calls: one per photo and model (two if one is retried).
 // Uses the app's own request (askForEstimate) and rules, so it measures what people will get.
 import { execFileSync } from "node:child_process";

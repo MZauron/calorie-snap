@@ -1,6 +1,7 @@
 # Test photos (T12)
 
-20 meal photos for comparing models (Q8). The photos, `photos.csv` and the results stay on this laptop: git ignores everything
+Optional: the owner started with Sonnet without this comparison (Q8, 2026-11-29). To compare the models later, use about 20
+meal photos. The photos, `photos.csv` and the results stay on this laptop: git ignores everything
 in this folder except this file.
 
 1. Put the photos here (JPEG, PNG or HEIC, straight from a phone). Avoid faces, documents and screens.
@@ -19,7 +20,7 @@ in this folder except this file.
    photo and model, with the key in `.env.local` (`scripts/set-anthropic-key.sh`).
 
 Each photo first goes through the same shrinking as in the app (1568 px JPEG), which also drops its location and other details.
-The results table goes to `results.md`: fill in "Name right?", then the table goes in T12's PR.
+The results table goes to `results.md`: fill in "Name right?". Check it before sharing it: it has your meal descriptions and kcal.
 
 ## What the photos are
 

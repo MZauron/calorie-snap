@@ -15,7 +15,7 @@ const schema = z.object({
   /** Note re-estimates and meal ideas: `fake` or `live` (Anthropic). */
   AI_MODE: z.enum(["fake", "live"]).default("fake"),
   ANTHROPIC_API_KEY: optional,
-  /** Q8: the model that reads the photos (T12 chooses). */
+  /** Q8: the model that reads the photos (the owner chose Sonnet, claude-sonnet-5-5). */
   ANTHROPIC_MODEL: optional,
   /** Q8 default: photo estimates per person per day. */
   SCANS_PER_DAY: z.coerce.number().int().min(1).max(500).default(30),
