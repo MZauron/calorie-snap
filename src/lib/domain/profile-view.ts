@@ -1,6 +1,6 @@
 // What Profile shows from what the person entered (CS-02…07, CS-11): the daily numbers, the estimated weight, To lose and the
 // timeline. Pure and safe in the browser: the page runs it as the person types, the server runs it again from the saved row.
-import { dailyNumbers, estimatedWeightKg, timeline, type DailyNumbers, type Timeline } from "@/lib/rules/numbers";
+import { ageOn, dailyNumbers, estimatedWeightKg, timeline, type DailyNumbers, type Timeline } from "@/lib/rules/numbers";
 import { validateProfile } from "@/lib/rules/profile";
 import type { Activity, IsoDate, Pace, Sex } from "@/lib/rules/types";
 
@@ -55,5 +55,21 @@ export function computeProfileView(f: ProfileFields, ctx: ProfileContext): Profi
     numbers,
     estimatedKg,
     timeline: goalOk ? timeline({ estimatedKg, goalKg: goal, deficitKcal: numbers.deficit, today: ctx.today }) : null,
+  };
+}
+
+/** The stored profile as Profile's fields (the age is today's: the age entered plus the years since). */
+export function profileFieldsFrom(
+  stored: { sex: Sex | null; ageYears: number | null; ageRecordedOn: IsoDate | null; heightCm: number | null; startWeightKg: number | null; activity: Activity; goalWeightKg: number | null; pace: Pace } | null,
+  today: IsoDate,
+): ProfileFields {
+  return {
+    sex: stored?.sex ?? null,
+    ageYears: stored?.ageYears != null && stored.ageRecordedOn ? ageOn(stored.ageYears, stored.ageRecordedOn, today) : null,
+    heightCm: stored?.heightCm ?? null,
+    startWeightKg: stored?.startWeightKg ?? null,
+    activity: stored?.activity ?? "moderate",
+    goalWeightKg: stored?.goalWeightKg ?? null,
+    pace: stored?.pace ?? 0.5,
   };
 }
