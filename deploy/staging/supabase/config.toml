@@ -1,0 +1,33 @@
+# The STAGING project's sign-in email settings (calorie-snap-staging), pushed with scripts/push-staging-email.sh.
+# `supabase config push` only changes what this file declares; everything else on the project stays as it is.
+# The SMTP password is the Resend API key, read from the environment at push time and never written here.
+project_id = "calorie-snap-staging"
+
+[auth]
+site_url = "https://web-staging-faf58afa.up.railway.app"
+
+# Q1: email + 6-digit code. Same as the local config (supabase/config.toml).
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+# Resend (owner's choice, 2026-11-29). Without a verified domain, Resend only sends from onboarding@resend.dev, and only to the
+# Resend account's own address: enough for the owner on staging; testers need a domain (Q12).
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "onboarding@resend.dev"
+sender_name = "Calorie Snap"
+
+[auth.email.template.magic_link]
+subject = "Your Calorie Snap code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.confirmation]
+subject = "Your Calorie Snap code"
+content_path = "./supabase/templates/code.html"

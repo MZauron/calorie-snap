@@ -5,7 +5,8 @@ When one is answered: write the answer under it with the date and who decided, u
 All of these came up while playing through the prototype (2026-11-25) and turning it into a build plan.
 
 ## Needed before Phase 1
-- [ ] **Q1 How people sign in.** The prototype has no sign-in. Default: email + 6-digit code (Supabase email OTP; free, no SMS costs, no passwords), asked the first time something is saved; `/demo` needs none. Alternatives: phone code like Kindred (paid per SMS), or Sign in with Apple/Google. Affects T05.
+- [x] **Q1 How people sign in.** The prototype has no sign-in. Default: email + 6-digit code (Supabase email OTP; free, no SMS costs, no passwords), asked the first time something is saved; `/demo` needs none. Alternatives: phone code like Kindred (paid per SMS), or Sign in with Apple/Google. Affects T05.
+  **Answered 2026-11-29 (owner):** email + 6-digit code, sent through Resend. Staging sends from `onboarding@resend.dev`, which only reaches the Resend account's own address; testers need a verified domain (Q12).
 - [ ] **Q2 Units.** The prototype is metric (kg, cm). Many Canadians weigh themselves in pounds and know their height in feet and inches. Default: metric only for Phase 1; a kg/lb and cm/ft-in switch on Profile in Phase 3 (stored metric either way).
 - [ ] **Q3 Keeping meal photos.** Default: never stored; the photo goes to the model and is thrown away, and the log shows a coloured initial tile as in the prototype. Keeping them (private Storage bucket) would allow thumbnails in the log and re-estimates later, but it's more sensitive data to protect and delete.
 - [ ] **Q4 Macro targets.** The prototype shows 135 g protein, 220 g carbs, 65 g fat at 2220 kcal, which only adds up to 2005 kcal. Default (CS-06): protein 1.6 g/kg, fat 0.8 g/kg, carbs = the rest (≈ 275 g in that example). Or keep carbs at 40% of the limit and let the targets not add up?
