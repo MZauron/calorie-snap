@@ -103,7 +103,7 @@ Estimates are session time (1–2 h each).
   Suggest a meal / Suggest another on Today (CS-17): `integrations/ai` (fake: deterministic picks from built-in templates in `src/lib/catalog/meals.ts` that combine liked foods), the card (tag, name, kcal, "You like X & Y", macros), **Log this** (Q7) into the review card. Not repeated within the day until all are shown.
   Done when: tests cover "fits kcal left", the < 150 kcal message, no food list, the protein-gap preference, and Log this.
 
-- [ ] **T19 Foods tab** [phone]
+- [x] **T19 Foods tab** [phone] — done 2026-11-29. The same editor and actions as Start, with the common-food chips before the list (as on the prototype's Foods) and all 20 common foods offered, not 16.
   Add a food, Or tap to add common foods, My food list with ×, the count (same actions as T07).
   Done when: the same tests as T07 pass through this screen; a food added here shows up in the next meal ideas.
 
