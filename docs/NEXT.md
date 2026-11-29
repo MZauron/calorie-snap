@@ -83,7 +83,7 @@ Estimates are session time (1–2 h each).
   Done when: 7 days logged, nothing broke, and the result is written under "Where we are".
 
 ### Phase 2 · The full design
-- [ ] **T14 Progress: tiles, weight chart, projection** [phone]
+- [x] **T14 Progress: tiles, weight chart, projection** [phone] — done 2026-11-29. The You line uses today's burn for every day (as the estimated weight does). The plan and Projected today use the real pace (the deficit's, so a binding minimum is in it). The prototype's projection says Mar 1, 2027; CS-07's rounding (days rounded up) gives Feb 28 from Nov 24. Weights show with one decimal everywhere (Goal 75.0 kg; the prototype shows 75 kg).
   Start / Now (est.) / Goal tiles, the Weight card ("about −N kg so far"), an SVG chart (no chart library): Plan dashed, You solid with shading from the food log, check-in dots, "If you keep going" dotted to the goal date, Goal line, Today marker, legend; Projected today / You today / Difference tiles; % of the way bar; Projection card (CS-11). Empty states before 3 logged days.
   Done when: tests cover CS-11a and the chart's points for a fixed data set (snapshot of the path data); readable at 375 px; the chart has a text summary for screen readers.
 

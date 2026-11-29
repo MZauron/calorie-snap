@@ -193,3 +193,27 @@ export function averageDeficit(days: LoggedDay[]): number | null {
   if (days.length === 0) return null;
   return Math.round(days.reduce((sum, d) => sum + d.deficit, 0) / days.length);
 }
+
+// ---------------------------------------------------------------------------
+// CS-11 The weight chart's lines (T14)
+// ---------------------------------------------------------------------------
+
+/** CS-11: the day the Plan line reaches the goal (start + (start − goal) ÷ pace weeks, days rounded up). */
+export function planEndDate(input: { startKg: number; startDate: IsoDate; paceKgWeek: number; goalKg: number }): IsoDate {
+  if (input.paceKgWeek <= 0 || input.startKg <= input.goalKg) return input.startDate;
+  return addDays(input.startDate, Math.ceil(((input.startKg - input.goalKg) / input.paceKgWeek) * 7 - 1e-9));
+}
+
+/**
+ * CS-11: the "You" line: the estimated weight on each day from the start date to today. Each day is anchored on the latest
+ * check-in on or before it (else the start weight), minus the deficits of the logged days from that anchor to the day before.
+ */
+export function weightSeries(input: { start: Anchor; checkIns: Anchor[]; days: LoggedDay[]; today: IsoDate }): Anchor[] {
+  const checkIns = [...input.checkIns].sort((a, b) => a.date.localeCompare(b.date));
+  const series: Anchor[] = [];
+  for (let date = input.start.date; date <= input.today; date = addDays(date, 1)) {
+    const anchor = [...checkIns].reverse().find((c) => c.date <= date && c.date >= input.start.date) ?? input.start;
+    series.push({ date, kg: estimatedWeightKg(anchor, input.days, date) });
+  }
+  return series;
+}

@@ -32,6 +32,17 @@ function dayTitle(date: IsoDate): string {
   return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${SHORT_MONTHS[m - 1]} ${d}`;
 }
 
+/** "Sep 29" (chart labels). */
+function monthDay(date: IsoDate): string {
+  const [, m, d] = date.split("-").map(Number) as [number, number, number];
+  return `${SHORT_MONTHS[m - 1]} ${d}`;
+}
+
+/** "Mar 1, 2027" (the Projection card). */
+function monthDayYear(date: IsoDate): string {
+  return `${monthDay(date)}, ${date.slice(0, 4)}`;
+}
+
 /** "8:10 AM" from minutes since local midnight (the prototype's clock). */
 function clock(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24;
@@ -130,7 +141,35 @@ export const enCA = {
   },
   progress: {
     title: "Progress",
-    placeholder: "Your progress will show here soon.",
+    intro: "Estimated from the calories you log. No daily weigh-ins needed.",
+    incomplete: "Fill in your profile and your goal to see your progress.",
+    goToProfile: "Go to Profile",
+    start: "Start",
+    now: "Now (est.)",
+    goal: "Goal",
+    weight: "Weight",
+    soFar: (kg: number) => (kg >= 0 ? `about −${kg.toFixed(1)} kg so far` : `about +${(-kg).toFixed(1)} kg so far`),
+    fewDays: (logged: number) => `Log 3 days to see your weight trend. So far: ${logged} of 3.`,
+    legendPlan: "Plan",
+    legendYou: "You (est.)",
+    legendCheckIn: "Check-in",
+    legendKeepGoing: "If you keep going",
+    goalLine: (kg: string) => `Goal ${kg}`,
+    today: "Today",
+    projectedToday: "Projected today",
+    youToday: "You today",
+    difference: "Difference",
+    status: { on_plan: "On plan", ahead: "Ahead of plan", behind: "Behind plan" },
+    way: (percent: number, kg: string) => `${percent}% of the way · about ${kg} to go`,
+    projection: "Projection",
+    projectionLine: (limit: number, goal: string, date: string, pace: string) =>
+      `Stick to ${limit} kcal a day and you reach ${goal} around ${date}. That is about ${pace} kg a week.`,
+    averageLine: (kcal: number) => `So far you have averaged a ${kcal} kcal daily deficit.`,
+    reached: "You've reached your goal weight.",
+    chartSummary: (from: string, to: string, startKg: string, goalKg: string, now: string, checkIns: string, keepGoing: string | null) =>
+      `Weight chart from ${from} to ${to}. Plan: ${startKg} down to ${goalKg}. Your estimated weight today: ${now}.` +
+      (checkIns ? ` Check-ins: ${checkIns}.` : "") +
+      (keepGoing ? ` If you keep going: ${goalKg} around ${keepGoing}.` : ""),
   },
   scan: {
     title: "Snap your food",
@@ -361,5 +400,5 @@ export const enCA = {
     FOOD_LIST_FULL: "Your list is full. Remove a food to add another.",
     MEAL_INVALID: "Something in this meal needs a look. Please check it.",
   } satisfies Record<ErrorCode, string>,
-  format: { longDate, aboutWeeks, kg, number, dayTitle, clock },
+  format: { longDate, aboutWeeks, kg, number, dayTitle, clock, monthDay, monthDayYear },
 } as const;

@@ -10,9 +10,11 @@ import {
   estimatedWeightKg,
   macroTargets,
   planDifference,
+  planEndDate,
   planWeightKg,
   progressToGoal,
   timeline,
+  weightSeries,
 } from "./numbers";
 import { addDays } from "./time";
 
@@ -160,6 +162,25 @@ describe("CS-11 estimated weight, plan, projection", () => {
   });
   it("CS-11g the plan line never goes below the goal", () => {
     expect(planWeightKg({ startKg: 86, startDate: "2026-09-29", paceKgWeek: 0.5, goalKg: 75, on: "2028-01-01" })).toBe(75);
+  });
+  it("CS-11i the plan line reaches the goal after (start − goal) ÷ pace weeks", () => {
+    expect(planEndDate({ startKg: 86, startDate: "2026-09-29", paceKgWeek: 0.5, goalKg: 75 })).toBe("2027-03-02");
+    expect(planWeightKg({ startKg: 86, startDate: "2026-09-29", paceKgWeek: 0.5, goalKg: 75, on: "2027-03-02" })).toBe(75);
+  });
+  it("CS-11j the You line: day by day from the start, re-anchored by each check-in", () => {
+    const series = weightSeries({
+      start: { date: "2026-11-01", kg: 86 },
+      checkIns: [{ date: "2026-11-03", kg: 85 }],
+      days: ["2026-11-01", "2026-11-03", "2026-11-04"].map((date) => ({ date, deficit: 770 })),
+      today: "2026-11-05",
+    });
+    expect(series).toEqual([
+      { date: "2026-11-01", kg: 86 },
+      { date: "2026-11-02", kg: 85.9 },
+      { date: "2026-11-03", kg: 85 },
+      { date: "2026-11-04", kg: 84.9 },
+      { date: "2026-11-05", kg: 84.8 },
+    ]);
   });
   it("CS-11h the average daily deficit", () => {
     const deficits = [1050, 930, 1060, 490, 1345, 1120];
