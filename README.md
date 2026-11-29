@@ -23,6 +23,7 @@ Stack: Next.js on Railway, Supabase (own project), Anthropic API for the photo e
 | `npm run db:reset` | Rebuild the LOCAL database from `supabase/migrations` and `supabase/seed.sql` |
 | `npm run db:types` | Regenerate `src/lib/db/types.ts` from the local database (commit it; CI fails when it drifts) |
 | `npm run test:db` | Database tests in `supabase/tests` against the local Supabase (`db:start` first) |
+| `scripts/push-staging-email.sh` | Pushes the staging project's sign-in email settings (`deploy/staging/supabase/config.toml`); asks for the Resend API key, never stores it |
 
 Local setup: `npm run db:start` (Docker), then copy `.env.example` to `.env.local` and fill it from `npx supabase status -o env` (`API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`), then `npm run dev`. Sign in with any address: the code lands in the local mail catcher at http://127.0.0.1:54624, nothing is sent.
 
