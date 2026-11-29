@@ -10,15 +10,14 @@ import { nextIdea, type Idea, type IdeasDecision } from "@/lib/rules/ideas";
 import type { IsoDate } from "@/lib/rules/types";
 import { addMealAction } from "../../scan/actions";
 import { ReviewCard } from "../../scan/ReviewCard";
+import { shownIdeasKey } from "./shown-ideas";
 
 const t = enCA.today;
 const g = (n: number) => Math.round(n);
 
-/** The ideas shown today, kept in this browser so a reload doesn't repeat them (only ids: nothing about the person). */
-const key = (today: IsoDate) => `calorie-snap:ideas:${today}`;
 const readShown = (today: IsoDate): string[] => {
   try {
-    return JSON.parse(window.localStorage.getItem(key(today)) ?? "[]");
+    return JSON.parse(window.localStorage.getItem(shownIdeasKey(today)) ?? "[]");
   } catch {
     return [];
   }
@@ -47,7 +46,7 @@ export function MealIdeas({
     if (decision.kind !== "ideas") return;
     const next = nextIdea(decision.ideas, ready ? readShown(today) : []);
     try {
-      window.localStorage.setItem(key(today), JSON.stringify(next.shown));
+      window.localStorage.setItem(shownIdeasKey(today), JSON.stringify(next.shown));
     } catch {}
     setIdea(next.idea);
   };
