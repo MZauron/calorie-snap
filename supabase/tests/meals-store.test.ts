@@ -47,9 +47,9 @@ describe.skipIf(!apiEnabled)("meals repository", () => {
   });
 
   it("lists one day's meals for the user, in the order eaten", async () => {
-    expect((await listMealsForDay(alex, "2026-11-24")).map((m) => [m.name, m.kcal])).toEqual([
-      ["Greek yogurt & berries", 280],
-      ["Chicken burrito bowl", 620],
+    expect((await listMealsForDay(alex, "2026-11-24")).map((m) => [m.name, m.kcal, m.portion])).toEqual([
+      ["Greek yogurt & berries", 280, 1],
+      ["Chicken burrito bowl", 620, 1],
     ]);
     expect(await listMealsForDay(alex, "2026-11-25")).toEqual([]);
   });

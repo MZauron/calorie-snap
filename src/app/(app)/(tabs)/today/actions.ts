@@ -16,6 +16,7 @@ export async function removeMealAction(mealId: string): Promise<MealSnapshot | n
   const user = await requireUser();
   const removed = await removeMeal(meals, user.id, String(mealId));
   revalidatePath("/today");
+  revalidatePath("/progress", "layout");
   return removed;
 }
 
@@ -24,6 +25,7 @@ export async function restoreMealAction(snapshot: unknown): Promise<boolean> {
   const zone = (await getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
   const decision = await restoreMeal(meals, user.id, snapshot, localDate(new Date(), zone));
   revalidatePath("/today");
+  revalidatePath("/progress", "layout");
   return decision.ok;
 }
 

@@ -15,6 +15,8 @@ export type MealRow = {
   protein: number;
   carbs: number;
   fat: number;
+  /** The portion it was logged at (the day detail's editor starts from it). */
+  portion?: number;
 };
 
 const item = z.object({

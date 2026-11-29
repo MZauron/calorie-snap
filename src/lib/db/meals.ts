@@ -9,7 +9,7 @@ import { adminClient } from "./admin";
 export async function listMealsForDay(userId: string, day: IsoDate): Promise<MealRow[]> {
   const { data, error } = await adminClient()
     .from("meals")
-    .select("id, eaten_at, meal_type, name, kcal, protein_g, carbs_g, fat_g")
+    .select("id, eaten_at, meal_type, name, kcal, protein_g, carbs_g, fat_g, portion")
     .eq("user_id", userId)
     .eq("is_demo", false)
     .eq("local_date", day)
@@ -25,6 +25,7 @@ export async function listMealsForDay(userId: string, day: IsoDate): Promise<Mea
     protein: Number(m.protein_g),
     carbs: Number(m.carbs_g),
     fat: Number(m.fat_g),
+    portion: Number(m.portion),
   }));
 }
 
@@ -143,4 +144,18 @@ export async function insertMeal(userId: string, meal: MealSnapshot): Promise<"i
     }
   }
   return "inserted";
+}
+
+/** Q18: a new portion (with its scaled totals) or meal type for one of THIS user's meals. */
+export async function updateMeal(
+  userId: string,
+  mealId: string,
+  change: { portion: number; mealType: MealSnapshot["mealType"]; kcal: number; protein: number; carbs: number; fat: number },
+): Promise<void> {
+  const { error } = await adminClient()
+    .from("meals")
+    .update({ portion: change.portion, meal_type: change.mealType, kcal: change.kcal, protein_g: change.protein, carbs_g: change.carbs, fat_g: change.fat })
+    .eq("user_id", userId)
+    .eq("id", mealId);
+  if (error) throw new Error(`meals update failed: ${error.code}`);
 }

@@ -32,6 +32,12 @@ function dayTitle(date: IsoDate): string {
   return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${SHORT_MONTHS[m - 1]} ${d}`;
 }
 
+/** "Sun, Nov 22" (Daily history). */
+function shortDay(date: IsoDate): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!.slice(0, 3)}, ${SHORT_MONTHS[m - 1]} ${d}`;
+}
+
 /** "Sep 29" (chart labels). */
 function monthDay(date: IsoDate): string {
   const [, m, d] = date.split("-").map(Number) as [number, number, number];
@@ -224,6 +230,12 @@ export const enCA = {
     legendOver: "Over limit",
     legendLimit: "Daily limit",
     barLabel: (day: string, kcal: number | null) => (kcal === null ? `${day}: not logged` : `${day}: ${kcal} kcal`),
+    history: "Daily history",
+    streak: (days: number) => `${days}-day streak on target`,
+    tapHint: "Tap a day to see what you ate.",
+    statusLabel: { under: "Under", over: "Over", too_low: "Too low", not_logged: "Not logged" },
+    rowLabel: (day: string, eaten: number | null, status: string, deficit: number | null) =>
+      eaten === null ? `${day}: not logged` : `${day}: ${eaten} kcal, ${status}, ${deficit !== null && deficit >= 0 ? `${deficit} kcal deficit` : `${-(deficit ?? 0)} kcal over what you burn`}`,
     chartSummary: (from: string, to: string, startKg: string, goalKg: string, now: string, checkIns: string, keepGoing: string | null) =>
       `Weight chart from ${from} to ${to}. Plan: ${startKg} down to ${goalKg}. Your estimated weight today: ${now}.` +
       (checkIns ? ` Check-ins: ${checkIns}.` : "") +
@@ -269,6 +281,23 @@ export const enCA = {
     updatedKcal: (kcal: number) => `Updated: ${kcal > 0 ? "+" : "−"}${Math.abs(kcal)} kcal`,
     updatedFromNote: "Updated from your note",
     savedWith: (notes: string) => `Saved with this meal: "${notes}"`,
+  },
+  day: {
+    back: "‹ Progress",
+    eatenOf: (eaten: string, limit: string) => `Eaten ${eaten} / ${limit} kcal`,
+    tooLow: (minimum: number) => `Below the safe minimum of ${minimum} kcal. Eating this little often can cost muscle, energy and mood.`,
+    deficit: "Calorie deficit",
+    kcal: (kcal: string) => `${kcal} kcal`,
+    fat: (grams: number) => `That's about ${grams} g of fat burned (est.)`,
+    macros: "Macros",
+    short: (g: number) => `${g} g short`,
+    whatYouAte: (count: number) => `What you ate · ${count} ${count === 1 ? "item" : "items"}`,
+    nothing: "Nothing logged this day.",
+    edit: (name: string) => `Change ${name}`,
+    editTitle: "Change this meal",
+    save: "Save",
+    cancel: "Cancel",
+    saveFailed: "We couldn't change that meal. Please try again.",
   },
   manual: {
     title: "Add it manually",
@@ -458,5 +487,5 @@ export const enCA = {
     FOOD_LIST_FULL: "Your list is full. Remove a food to add another.",
     MEAL_INVALID: "Something in this meal needs a look. Please check it.",
   } satisfies Record<ErrorCode, string>,
-  format: { longDate, aboutWeeks, kg, number, dayTitle, clock, monthDay, monthDayYear },
+  format: { longDate, aboutWeeks, kg, number, dayTitle, clock, monthDay, monthDayYear, shortDay },
 } as const;
