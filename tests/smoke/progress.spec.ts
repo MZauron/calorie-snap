@@ -40,4 +40,38 @@ test("Progress: too few days, then the prototype's numbers, the chart and its wo
   await expect(page.getByTestId("projection-card")).toContainText("So far you have averaged a 715 kcal daily deficit.");
   expect(await smallTargets(page)).toEqual([]);
   expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+
+  // T15: the check-in card (14 days since 83.1), Plan vs you, encouragement with ↻, BMI 25.8, the Weigh-ins list.
+  await expect(page.getByTestId("check-in-card")).toContainText(/Last weigh-in was 2 weeks ago \(\w{3} \d{1,2}\)\. A quick check keeps the estimate honest\./);
+  await expect(page.getByTestId("plan-vs-you")).toContainText("On plan · You are right where your plan says you should be.");
+  const encouragement = page.getByTestId("encouragement");
+  const firstLine = await encouragement.locator("p").textContent();
+  await encouragement.getByRole("button", { name: "Show another" }).click();
+  await expect(encouragement.locator("p")).not.toHaveText(firstLine!);
+  await expect(page.getByRole("img", { name: "BMI 25.8, overweight range" })).toBeVisible();
+  const weighIns = page.getByTestId("weigh-ins");
+  await expect(weighIns.getByRole("heading")).toHaveText("Weigh-ins (2 entries)");
+  await expect(weighIns.getByRole("listitem").first()).toContainText(/83\.1 kg\s*−2\.9 kg/);
+  await expect(weighIns.getByRole("listitem").last()).toContainText(/86\.0 kg\s*Start/);
+
+  // A check-in: out of range is refused; 82.0 is saved, then 81.9 the same day replaces it (CS-13).
+  const weight = page.getByLabel("Today's weight");
+  await weight.fill("400");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "That number looks outside the usual range." })).toBeVisible();
+  await weight.fill("82.0");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved. Your numbers are updated." })).toBeVisible();
+  await page.getByLabel("Today's weight").fill("81,9");
+  await page.getByRole("button", { name: "Save" }).click();
+  // The box clears once the server has it.
+  await expect(page.getByLabel("Today's weight")).toHaveValue("");
+  await page.reload();
+  await expect(weighIns.getByRole("heading")).toHaveText("Weigh-ins (3 entries)");
+  await expect(weighIns.getByRole("listitem").first()).toContainText(/81\.9 kg\s*−1\.2 kg/);
+  await expect(tiles).toContainText(/Now \(est\.\)\s*81\.9 kg/);
+  await expect(page.getByTestId("check-in-card")).toContainText("Last weigh-in was today");
+  // CS-02: burn uses the latest check-in: 2770 at 83.1, 2750 at 81.9.
+  await page.goto("/today");
+  await expect(page.getByText("You burn about 2,750 kcal a day.", { exact: false })).toBeVisible();
 });

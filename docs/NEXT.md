@@ -87,7 +87,7 @@ Estimates are session time (1–2 h each).
   Start / Now (est.) / Goal tiles, the Weight card ("about −N kg so far"), an SVG chart (no chart library): Plan dashed, You solid with shading from the food log, check-in dots, "If you keep going" dotted to the goal date, Goal line, Today marker, legend; Projected today / You today / Difference tiles; % of the way bar; Projection card (CS-11). Empty states before 3 logged days.
   Done when: tests cover CS-11a and the chart's points for a fixed data set (snapshot of the path data); readable at 375 px; the chart has a text summary for screen readers.
 
-- [ ] **T15 Check-ins, encouragement, BMI** [phone]
+- [x] **T15 Check-ins, encouragement, BMI** [phone] — done 2026-11-29. The 12 encouragement lines (`en-CA.ts` `progress.encouragement`) wait for the owner's approval (Q19). The check-in box is always there; its line asks for one after 14 days (CS-13b). The start weight counts as the first weigh-in. No encouragement after a Too low day: the last completed logged day decides. Copy I wrote: Plan vs you's Ahead line, "Last weigh-in was …", "Saved. Your numbers are updated.", the BMI range names as "… range".
   Check-in card (CS-13; the "2 weeks ago" line), Plan vs you, the encouragement card with ↻ (Q19 lines, CS-20), BMI scale (CS-20), Weigh-ins list with changes and "Start". A new check-in re-runs the daily numbers (CS-02 uses it).
   Done when: tests cover one-per-day replacement, range refusal, the numbers changing after a check-in (CS-02b), and the banned-words test passing over all new copy.
 

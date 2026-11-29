@@ -120,6 +120,12 @@ Unless a case says otherwise: kcal are per day, weights in kg, heights in cm, `t
 | CS-12h | Eaten exactly 2220 (the limit) / exactly 1500 on a past day (the minimum) | Under / Under |
 | CS-12i | Week to 2026-11-24: 1900, 2300, nothing, 2100, 1800, 2000, 1200 (today), limit 2220 | 7 bars: under, over, none, under, under, under, under; average 1883 |
 
+## CS-13 Check-ins
+| Id | Input | Expected |
+| --- | --- | --- |
+| CS-13a | A check-in of 34.9 / 35 / 300 / 300.1 kg | `OUT_OF_RANGE` / ok / ok / `OUT_OF_RANGE` |
+| CS-13b | Last check-in 13 days ago / 14 days ago / none | Not asked / asked / asked |
+
 ## CS-14 Photo estimate (Q8)
 | Id | Input | Expected |
 | --- | --- | --- |

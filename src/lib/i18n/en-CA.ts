@@ -166,6 +166,42 @@ export const enCA = {
       `Stick to ${limit} kcal a day and you reach ${goal} around ${date}. That is about ${pace} kg a week.`,
     averageLine: (kcal: number) => `So far you have averaged a ${kcal} kcal daily deficit.`,
     reached: "You've reached your goal weight.",
+    checkIn: "Check-in",
+    lastWeighIn: (when: string, date: string, due: boolean) =>
+      due ? `Last weigh-in was ${when} (${date}). A quick check keeps the estimate honest.` : `Last weigh-in was ${when} (${date}).`,
+    ago: (days: number) => (days === 0 ? "today" : days === 1 ? "yesterday" : days < 14 ? `${days} days ago` : `${Math.floor(days / 7)} weeks ago`),
+    weightToday: "Today's weight",
+    save: "Save",
+    checkInSaved: "Saved. Your numbers are updated.",
+    planVsYou: "Plan vs you",
+    planVsYouLine: {
+      on_plan: "On plan · You are right where your plan says you should be.",
+      ahead: "Ahead of plan · You are below your plan line.",
+      behind: "Behind plan · that's OK, small steps.",
+    },
+    encouragementTitle: "A thought for today",
+    another: "Show another",
+    /** Q19: 12 lines for the owner to approve. None mention weight lost or eating less. */
+    encouragement: [
+      "Small steps, every day. You are doing exactly that.",
+      "Showing up is the hard part, and you keep doing it.",
+      "Every meal you log is something new you know about your day.",
+      "Progress isn't a straight line. Keep going.",
+      "You're building a habit, one day at a time.",
+      "Be as kind to yourself as you'd be to a friend.",
+      "Rest, water and a walk count too.",
+      "Some days are easier than others. Both count.",
+      "You know more about your days than you did last week.",
+      "Steady beats perfect.",
+      "Take a moment to notice what's going well.",
+      "Tomorrow is a fresh page, whatever today was.",
+    ],
+    bmi: "BMI (est.)",
+    bmiRange: { underweight: "Underweight range", healthy: "Healthy range", overweight: "Overweight range", obesity: "Obesity range" },
+    bmiScale: (value: string, range: string) => `BMI ${value}, ${range.toLowerCase()}`,
+    weighIns: (count: number) => `Weigh-ins (${count} ${count === 1 ? "entry" : "entries"})`,
+    startLabel: "Start",
+    change: (kg: number) => (kg === 0 ? "no change" : `${kg > 0 ? "+" : "−"}${Math.abs(kg).toFixed(1)} kg`),
     chartSummary: (from: string, to: string, startKg: string, goalKg: string, now: string, checkIns: string, keepGoing: string | null) =>
       `Weight chart from ${from} to ${to}. Plan: ${startKg} down to ${goalKg}. Your estimated weight today: ${now}.` +
       (checkIns ? ` Check-ins: ${checkIns}.` : "") +

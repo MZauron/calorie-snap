@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkEligibility, lowestGoalKg, validateProfile, type ProfileDraft } from "./profile";
+import { checkEligibility, checkWeighIn, lowestGoalKg, validateProfile, type ProfileDraft } from "./profile";
+import { checkInDue } from "./numbers";
 
 const alex: ProfileDraft = { sex: "male", ageYears: 42, heightCm: 178, startWeightKg: 92, activity: "moderate", pace: 0.5 };
 const eligible = { eligibleConfirmed: true };
@@ -46,5 +47,16 @@ describe("CS-03 inputs and the goal", () => {
     expect(codes(validateProfile({ ...alex, goalWeightKg: 84.5 }, { eligibleConfirmed: true, latestCheckInKg: 85 }))).toEqual([
       "GOAL_NOT_BELOW:goalWeightKg",
     ]);
+  });
+});
+
+describe("CS-13 check-ins", () => {
+  it("CS-13a a check-in's weight is 35–300 kg", () => {
+    expect([34.9, 35, 300, 300.1, Number.NaN].map((kg) => checkWeighIn(kg).errors.map((e) => e.code))).toEqual([["OUT_OF_RANGE"], [], [], ["OUT_OF_RANGE"], ["OUT_OF_RANGE"]]);
+  });
+  it("CS-13b Progress asks for one after 14 days, or when there is none", () => {
+    expect(checkInDue("2026-11-11", "2026-11-24")).toBe(false);
+    expect(checkInDue("2026-11-10", "2026-11-24")).toBe(true);
+    expect(checkInDue(null, "2026-11-24")).toBe(true);
   });
 });
