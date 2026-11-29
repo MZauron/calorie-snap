@@ -1,7 +1,7 @@
 // src/lib/db/meals.ts against the local Supabase API with the service role: scoped to the user, items kept through Undo.
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { deleteMeal, insertMeal, listMealsForDay } from "@/lib/db/meals";
+import { deleteMeal, getMeal, insertMeal, listMealsForDay, recentMeals } from "@/lib/db/meals";
 import type { MealSnapshot } from "@/lib/domain/meals";
 import { apiEnabled, closeDb, q } from "./helpers";
 
@@ -57,6 +57,18 @@ describe.skipIf(!apiEnabled)("meals repository", () => {
   it("a delete with another user's meal id removes nothing", async () => {
     expect(await deleteMeal(alex, beas)).toBeNull();
     expect(await listMealsForDay(bea, "2026-11-24")).toHaveLength(1);
+  });
+
+  it("getMeal reads only the user's own meal", async () => {
+    expect((await getMeal(alex, lunch))?.items).toHaveLength(2);
+    expect(await getMeal(alex, beas)).toBeNull();
+  });
+
+  it("recent meals: newest first, one per name in any case, only the user's", async () => {
+    await insertMeal(alex, meal(randomUUID(), { eatenAt: "2026-11-25T12:00:00.000Z", localDate: "2026-11-25", name: "GREEK YOGURT & BERRIES", items: [], source: "search", confidence: null }));
+    expect((await recentMeals(alex)).map((m) => m.name)).toEqual(["GREEK YOGURT & BERRIES", "Chicken burrito bowl"]);
+    expect((await recentMeals(alex, 1)).map((m) => m.name)).toEqual(["GREEK YOGURT & BERRIES"]);
+    expect((await recentMeals(bea)).map((m) => m.name)).toEqual(["Chicken burrito bowl"]);
   });
 
   it("delete hands back the meal with its items; inserting it again restores both", async () => {

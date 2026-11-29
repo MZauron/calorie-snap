@@ -59,3 +59,19 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
     await client.end();
   }
 }
+
+/** The prototype's example person (CS-02b): burn 2770, limit 2220, protein 135 g. */
+export async function seedProfile(email: string) {
+  await sql(
+    `update profiles set eligible_confirmed_at = now(), sex = 'male', age_years = 32, age_recorded_on = (now() at time zone timezone)::date,
+       height_cm = 178, start_weight_kg = 86, start_date = (now() at time zone timezone)::date - 56, goal_weight_kg = 75, pace_kg_week = 0.5
+     where id = (select id from auth.users where email = $1)`,
+    [email],
+  );
+  await sql(
+    `insert into weigh_ins (user_id, measured_on, weight_kg)
+     select p.id, (now() at time zone p.timezone)::date - 14, 83.1 from profiles p join auth.users u on u.id = p.id where u.email = $1`,
+    [email],
+  );
+}
+
