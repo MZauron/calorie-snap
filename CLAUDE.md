@@ -31,6 +31,7 @@ src/lib/db/              server-only repositories; the only place that talks to 
 src/lib/domain/          services: call the rules, then the repositories (profile, meals, weigh-ins, foods, scans)
 src/lib/integrations/    vision/ (photo → items), ai/ (meal ideas, note re-estimate) — each with index.ts, live.ts, fake.ts
 src/lib/catalog/         built-in food list for search and quick picks (Q9), note-chip adjustments (CS-15)
+src/lib/pwa/             the service worker, its offline page (nothing else is kept) and the Home Screen tip's steps (T21)
 src/lib/i18n/en-CA.ts    every user-facing string and the number/date formatters
 src/env.ts               zod-validated env, fails fast at boot
 supabase/                migrations/, seed.sql, tests/

@@ -11,7 +11,7 @@ export default async function TabsLayout({ children }: { children: React.ReactNo
   const demo = !!(await getProfile(user.id))?.demoMode;
   return (
     <>
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-36 pt-10">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-10">
         {demo ? <DemoBanner startFresh={startFreshAction} /> : null}
         {children}
       </main>

@@ -70,7 +70,10 @@ test("download, also during the example; keep the account, then delete it everyw
   const otherPage = await other.newPage();
   await otherPage.goto("/today");
   await expect(otherPage).toHaveURL(/\/today$/);
-  await page.evaluate(() => localStorage.setItem("calorie-snap:ideas:2026-11-24", "[]"));
+  await page.evaluate(() => {
+    localStorage.setItem("calorie-snap:ideas:2026-11-24", "[]");
+    localStorage.setItem("calorie-snap:install-hint", "hidden");
+  });
 
   await page.getByRole("button", { name: "Delete my account" }).click();
   await dialog.getByRole("button", { name: "Delete for good" }).click();

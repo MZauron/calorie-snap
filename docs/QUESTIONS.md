@@ -32,4 +32,6 @@ All of these came up while playing through the prototype (2026-11-25) and turnin
 - [ ] **Q20 The prototype's loose ends.** Its sticky note mentions "Profile · 4 Fine-tune" and "Foods · meal ideas from them", but neither is on screen. Default: no Fine-tune section (the daily numbers are automatic); meal ideas stay on Today. Also confirm the title font (looks like Space Grotesk).
 - [ ] **Q22 "Just looking?" for someone not signed in.** The design puts the link on Start, which now comes after sign-in, so a signed-out visitor has no way to reach `/demo` except by its address. Default: also put "Just looking? See a simulated example" under the sign-in form when `/demo` is built (T20).
   **Default built 2026-11-29 (T20):** the link is under the sign-in form too.
+- [ ] **Q23 Closing the Home Screen tip.** The design offers "Add to Home Screen" after the third day of logging but doesn't say how to close it. Default: **Hide this tip** hides it for good on that device (kept in the browser; Delete my account clears it). Or bring it back after a while?
+  **Default built 2026-11-30 (T21).**
 - [ ] **Q21 French.** Default: English (Canada) only at launch; every string is in `en-CA.ts`, so `fr-CA.ts` can be added later.

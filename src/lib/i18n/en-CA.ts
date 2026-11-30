@@ -62,6 +62,21 @@ export const enCA = {
     description: "Snap your plate, see what's left today.",
   },
   somethingWentWrong: "Something went wrong. Please try again.",
+  /** Shown instead of a page that can't be reached (T21). */
+  offline: {
+    title: "We can't reach Calorie Snap",
+    body: "Check your internet connection, then try again. Meals you already added are saved.",
+    retry: "Try again",
+  },
+  /** The Home Screen tip on Today (T21). Each step is written for that phone's browsers. */
+  installHint: {
+    title: "Add Calorie Snap to your Home Screen",
+    steps: {
+      iphone: "It opens full screen, like your other apps. Tap Share, then Add to Home Screen. If you don't see Share, open the menu in Safari's address bar. If you don't see Add to Home Screen, tap View More. You may need to sign in again the first time you open it there.",
+      android: "It opens full screen, like your other apps. Open your browser's ⋮ menu, then tap Add to Home screen or Install app.",
+    },
+    hide: "Hide this tip",
+  },
   signIn: {
     title: "Sign in",
     intro: "We'll email you a 6-digit code. No password needed.",
@@ -430,7 +445,7 @@ export const enCA = {
   privacy: {
     title: "Privacy",
     intro: "Calorie Snap is a private beta for adults. Here's what it keeps, what it sends to other services, and how to get a copy or delete it.",
-    updated: "Last updated November 29, 2026.",
+    updated: "Last updated November 30, 2026.",
     backToProfile: "Back to Profile",
     backToSignIn: "Back to sign in",
     sections: [
@@ -478,7 +493,7 @@ export const enCA = {
         title: "On your device",
         lines: [
           "Cookies keep you signed in and, during the beta, remember that you entered the beta password.",
-          "Your browser keeps which meal ideas it has shown you, so they don't repeat. It keeps no photos for Calorie Snap.",
+          "Your browser keeps which meal ideas it has shown you, so they don't repeat, and whether you hid the Home Screen tip. It also keeps a page to show when Calorie Snap can't be reached, with nothing about you in it. It keeps no photos for Calorie Snap.",
           "There are no advertising or tracking cookies.",
         ],
       },

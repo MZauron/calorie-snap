@@ -45,6 +45,9 @@ export const ON_PLAN_KG = 0.5;
 /** CS-10: "Last N full days" looks back this many days (today is never full). */
 export const FULL_DAYS_WINDOW = 7;
 
+/** T21: the "Add to Home Screen" tip shows from this many logged days on. */
+export const INSTALL_HINT_DAYS = 3;
+
 /** CS-14: limits on a photo estimate (model output is clamped to these). */
 export const ESTIMATE_LIMITS = {
   itemKcal: 3000,

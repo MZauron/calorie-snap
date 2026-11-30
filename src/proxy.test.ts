@@ -24,7 +24,7 @@ describe("the staging curtain in the proxy", () => {
   });
   it("never runs on the API routes, /demo or files", () => {
     const matcher = new RegExp(`^${config.matcher[0]}$`);
-    for (const path of ["/api/health", "/demo", "/demo/today", "/_next/static/x.js", "/icons/icon.svg", "/manifest.webmanifest"]) {
+    for (const path of ["/api/health", "/demo", "/demo/today", "/_next/static/x.js", "/icons/icon.svg", "/manifest.webmanifest", "/sw.js", "/offline.html"]) {
       expect(matcher.test(path), path).toBe(false);
     }
     for (const path of ["/", "/today", "/gate", "/demonstration"]) expect(matcher.test(path), path).toBe(true);

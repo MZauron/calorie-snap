@@ -15,3 +15,16 @@ export async function loggedDays(userId: string, since: IsoDate, demo = false): 
   if (error) throw new Error(`daily_totals read failed: ${error.code}`);
   return data.filter((d) => (d.meals ?? 0) > 0 && d.local_date).map((d) => ({ date: d.local_date!, eaten: d.kcal ?? 0 }));
 }
+
+/** How many days have at least one real meal, counting no further than `atMost` (T21's tip only needs to know "3 or more"). */
+export async function countLoggedDays(userId: string, atMost: number): Promise<number> {
+  const { data, error } = await adminClient()
+    .from("daily_totals")
+    .select("local_date")
+    .eq("user_id", userId)
+    .eq("is_demo", false)
+    .gt("meals", 0)
+    .limit(atMost);
+  if (error) throw new Error(`daily_totals count failed: ${error.code}`);
+  return data.length;
+}

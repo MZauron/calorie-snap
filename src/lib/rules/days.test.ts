@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { dayStatus, deficitTotal, fatBurnedGrams, lastFullDays, streak, weekBars, type Day, type DayStatus } from "./days";
+import { dayStatus, deficitTotal, fatBurnedGrams, installHintDue, lastFullDays, streak, weekBars, type Day, type DayStatus } from "./days";
 import { addDays } from "./time";
 
 const today = "2026-11-24";
 const limits = { limit: 2220, minimum: 1500, today };
 const day = (date: string, eaten: number, meals = 3): Day => ({ date, eaten, meals });
 const statuses = (map: Record<string, DayStatus>) => (date: string) => map[date] ?? "not_logged";
+
+describe("the Home Screen tip (T21)", () => {
+  it("shows from the third logged day", () => {
+    expect([0, 2, 3, 40].map(installHintDue)).toEqual([false, false, true, true]);
+  });
+});
 
 describe("CS-10 deficits", () => {
   it("CS-10a six logged deficits: 5995 kcal, about 0.78 kg", () => {

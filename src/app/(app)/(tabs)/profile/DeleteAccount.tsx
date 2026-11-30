@@ -4,10 +4,16 @@
 import { useActionState, useRef } from "react";
 import { Button } from "@/components/Button";
 import { enCA } from "@/lib/i18n/en-CA";
+import { forgetInstallHint } from "@/lib/pwa/install-hint";
 import { forgetShownIdeas } from "../today/shown-ideas";
 import { deleteAccountAction, type DeleteAccountState } from "./account-actions";
 
 const t = enCA.yourData;
+
+function forgetOnThisDevice() {
+  forgetShownIdeas();
+  forgetInstallHint();
+}
 
 /** Delete my account asks first: Keep my account comes first and has the focus; Escape keeps it too. */
 export function DeleteAccount() {
@@ -35,7 +41,7 @@ export function DeleteAccount() {
         onCancel={(e) => pending && e.preventDefault()}
         className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-card bg-card p-5 text-ink backdrop:bg-ink/40"
       >
-        <form action={action} onSubmit={forgetShownIdeas} className="flex flex-col gap-3">
+        <form action={action} onSubmit={forgetOnThisDevice} className="flex flex-col gap-3">
           <h2 id="delete-title" className="font-title text-xl font-bold">
             {t.deleteAsk}
           </h2>

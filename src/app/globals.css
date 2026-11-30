@@ -52,3 +52,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-body);
 }
+
+/* The Scan screen (DarkScreen) is dark to the edges. */
+body:has([data-dark-screen]) {
+  background: var(--color-night);
+}

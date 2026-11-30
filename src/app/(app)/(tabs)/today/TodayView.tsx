@@ -40,6 +40,7 @@ export function TodayView({
   initialMeals,
   ideas,
   readOnly = false,
+  hint = null,
 }: {
   zone: string;
   fields: ProfileFields;
@@ -49,6 +50,8 @@ export function TodayView({
   ideas: IdeasDecision;
   /** The simulated example (CS-21): everything shows, nothing can be changed. */
   readOnly?: boolean;
+  /** The "Add to Home Screen" tip (T21), above the food log. */
+  hint?: React.ReactNode;
 }) {
   const router = useRouter();
   const [meals, setMeals] = useState(initialMeals);
@@ -168,6 +171,8 @@ export function TodayView({
           <MealIdeas decision={ideas} kcalLeft={summary.left} today={context.today} zone={zone} readOnly={readOnly} />
         </>
       )}
+
+      {hint}
 
       <Card className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
