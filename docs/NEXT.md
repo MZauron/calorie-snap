@@ -9,7 +9,7 @@ Estimates are session time (1–2 h each).
 
 ## Where we are (2026-11-25)
 - **Built:** T01 scaffold (PR #1), T02 rules (PR #2), T03 database (PR #3), T04 code (PR #4), T05 sign-in (local only). None merged yet. In the repo, the starter kit: `CLAUDE.md`, `docs/DESIGN.md` (from the "Calorie Snap – App Mockup" prototype, on the owner's Next.js + Supabase stack, with the prototype's numbers as worked cases), `docs/schema.sql` + `docs/schema.test.sql` (checks passing on Postgres 16), `docs/QUESTIONS.md`.
-- **Next:** batch B is done (T18–T20). Left: T12 (live photo estimate: the owner's Anthropic key and spend limit, Q8), T13 (the owner's 7-day run-through), T21 (Home Screen install on real phones), T22 (privacy and your data; wording for the owner, Q11), T23 production, T24 testers. Batches: the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
+- **Next:** batch B is done (T18–T20). Left: T12 (live photo estimate with Sonnet: the owner's spend limit, then the merge, live mode on staging and a check from a phone), T13 (the owner's 7-day run-through), T21 (Home Screen install on real phones), the owner's review of T22's privacy wording (Q11), T23 production, T24 testers. Batches: the owner approves a group of tasks; Claude still makes one branch and PR per task, in order, and merges each when its CI and Railway PR environment pass, stopping only for the owner's decisions.
 
 ## Plan
 - **Phase 0 · Foundation (T01–T04):** scaffold, CI, the numbers, database, accounts.
@@ -75,8 +75,10 @@ Estimates are session time (1–2 h each).
 
 - [ ] **T12 Live photo estimate** [laptop]
   `integrations/vision/live.ts` with the Anthropic SDK: the photo as an image block, a system prompt asking for JSON matching the zod schema (items with Canadian-style portions, a swap when a common confusion exists, a confidence), temperature 0, a 20 s timeout and one retry; errors map to `ESTIMATE_FAILED` with the Add it manually fallback. `integrations/ai/live.ts` for note re-estimates. Record model, input/output tokens on `scans`.
-  Run 20 test photos (a folder `tests/photos/`, not committed if personal; list what they are in `tests/photos/README.md`) through two model tiers and write a table in the PR: name match, kcal error vs your own estimate, seconds, cost per scan. You choose the model (Q8).
-  Done when: the live path works on staging from a phone; the table is in the PR; `ANTHROPIC_MODEL` is set on staging.
+  (Dropped for now, see the status.) Run 20 test photos (a folder `tests/photos/`, not committed if personal; list what they are in `tests/photos/README.md`) through two model tiers and write a table in the PR: name match, kcal error vs your own estimate, seconds, cost per scan. You choose the model (Q8).
+  Done when: the live path works on staging from a phone; `ANTHROPIC_MODEL` is set on staging. (The owner dropped the table on 2026-11-29.)
+  **Status (2026-11-29):** the code is in the T12 PR, tested against a stand-in API only: no real estimate yet. The owner chose to start with Sonnet (`claude-sonnet-5-5`) without the comparison (Q8), so accuracy, seconds and cost per scan are unmeasured: T13 is the first real check, and `npm run compare:photos` is there for later. The owner's key is saved on staging and works for a model lookup. Left, in order: the owner confirms the monthly spend limit, then the merge. Merge first, and only then set `ANTHROPIC_MODEL`, `VISION_MODE=live` and `AI_MODE=live` on staging together (before the merge, "live" is a stub that fails every photo; after it, the app won't start in live mode without the key and the model). Then the check from a phone. PR environments share staging's variables.
+  Build decisions: no `temperature: 0` (the current models refuse it); a note re-estimate sends the photo again with the note, never the items (CLAUDE.md "Privacy"), so it replaces what came from the photo, undoing earlier × and Swap, and keeps what the person added; it counts towards `SCANS_PER_DAY` (both accepted by the owner on 2026-11-29, as recommended). Live meal ideas aren't part of T12: `liveIdeasAi` still falls back to the built-in ones.
 
 - [ ] **T13 Phase 1 run-through** [desk]
   The owner uses staging for 7 days: every meal logged (mostly photos), Profile filled in honestly. Note every wrong estimate, slow step and confusing word in `docs/QUESTIONS.md` or as tasks under "Later".
@@ -120,6 +122,7 @@ Estimates are session time (1–2 h each).
 ## Later
 - Barcode scanning (Open Food Facts), the Canadian Nutrient File for search (Q9).
 - kg/lb switch (Q2), French (Q21).
+- Live meal ideas from the model (CS-17 "AI first"; today the built-in ones): "Log this" only takes built-in ideas, so it needs a change too.
 - A live in-page camera with the plate frame (`getUserMedia`).
 - Apple Health / Google Fit weight import; a native wrapper if testers ask.
 - Weekly summary ("Your week") and reminders (Web Push), only if testers ask.

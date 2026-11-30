@@ -1,8 +1,8 @@
-// The live note re-estimate comes with T12; until then it can't use a note, and the note is kept on its own.
+// The live note re-estimate (T12; CS-15): the same request as the photo estimate, with the person's note after the photo.
+import { anthropicClient, askForEstimate } from "@/lib/integrations/vision/live";
 import type { NoteAi } from "./types";
 
-export const liveNoteAi: NoteAi = {
-  async reestimate() {
-    return null;
-  },
+export const liveNoteAi = (apiKey: string, model: string): NoteAi => {
+  const client = anthropicClient(apiKey);
+  return { reestimate: ({ photo, note }) => askForEstimate(client, model, photo, note) };
 };

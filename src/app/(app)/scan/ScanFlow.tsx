@@ -2,6 +2,7 @@
 // Scan (T11): the framing hint, the shutter (the phone's own camera through the file input) and Upload; the photo is shrunk to
 // 1568 px JPEG in the browser and sent for an estimate; then the estimate card, or what to do when there isn't one.
 
+import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -29,7 +30,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-type State = { step: "camera" } | { step: "reading" } | { step: "estimate"; estimate: Estimate } | { step: "problem"; message: string; canRetake: boolean };
+type State = { step: "camera" } | { step: "reading" } | { step: "estimate"; estimate: Estimate; photo: Blob } | { step: "problem"; message: string; canRetake: boolean };
 
 export function ScanFlow({ kcalLeft, zone, children }: { kcalLeft: number | null; zone: string; children?: React.ReactNode }) {
   const [state, setState] = useState<State>({ step: "camera" });
@@ -42,9 +43,13 @@ export function ScanFlow({ kcalLeft, zone, children }: { kcalLeft: number | null
     setState({ step: "reading" });
     startReading(async () => {
       const form = new FormData();
-      form.set("photo", await shrink(file), "photo.jpg");
-      const result = await estimatePhotoAction(form);
-      if (result.ok) setState({ step: "estimate", estimate: result.estimate });
+      const photo = await shrink(file);
+      form.set("photo", photo, "photo.jpg");
+      const result = await estimatePhotoAction(form).catch((error: unknown) => {
+        unstable_rethrow(error); // signed out: let Next go to the sign-in page
+        return { ok: false as const, code: "ESTIMATE_FAILED", message: enCA.errors.ESTIMATE_FAILED }; // no connection, or too big to send
+      });
+      if (result.ok) setState({ step: "estimate", estimate: result.estimate, photo });
       else setState({ step: "problem", message: result.message, canRetake: result.code !== "SCAN_LIMIT" });
     });
   }
@@ -61,7 +66,7 @@ export function ScanFlow({ kcalLeft, zone, children }: { kcalLeft: number | null
     </>
   );
 
-  if (state.step === "estimate") return <EstimateCard initial={state.estimate} kcalLeft={kcalLeft} zone={zone} onRetake={retake} />;
+  if (state.step === "estimate") return <EstimateCard initial={state.estimate} photo={state.photo} kcalLeft={kcalLeft} zone={zone} onRetake={retake} />;
 
   if (state.step === "problem") {
     return (

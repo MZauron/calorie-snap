@@ -33,4 +33,12 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, SCANS_PER_DAY: "5", ANTHROPIC_API_KEY: "" })).toMatchObject({ SCANS_PER_DAY: 5, ANTHROPIC_API_KEY: undefined });
     expect(() => parseEnv({ ...valid, VISION_MODE: "magic" })).toThrow(/VISION_MODE/);
   });
+
+  it("live mode needs the key and the model, and never prints the key", () => {
+    for (const mode of [{ VISION_MODE: "live" }, { AI_MODE: "live" }]) {
+      expect(() => parseEnv({ ...valid, ...mode })).toThrow(/ANTHROPIC_API_KEY.*ANTHROPIC_MODEL/);
+      expect(() => parseEnv({ ...valid, ...mode, ANTHROPIC_API_KEY: "not-a-real-key" })).toThrow(/^Invalid environment: ANTHROPIC_MODEL$/);
+      expect(parseEnv({ ...valid, ...mode, ANTHROPIC_API_KEY: "not-a-real-key", ANTHROPIC_MODEL: "some-model" }).ANTHROPIC_MODEL).toBe("some-model");
+    }
+  });
 });

@@ -9,7 +9,7 @@ import { getProfile } from "@/lib/db/profiles";
 import { env } from "@/env";
 import * as scans from "@/lib/db/scans";
 import { noteAi } from "@/lib/integrations/ai";
-import { vision } from "@/lib/integrations/vision";
+import { vision, type Photo } from "@/lib/integrations/vision";
 import { addMeal } from "@/lib/domain/add-meal";
 import { estimatePhoto, reestimateWithNote, saveEstimate } from "@/lib/domain/scan";
 import type { Estimate, FoodValues } from "@/lib/rules/estimate";
@@ -38,11 +38,16 @@ export async function addRecentAction(form: FormData): Promise<void> {
 
 export type EstimateActionResult = { ok: true; estimate: Estimate } | { ok: false; message: string; code: string };
 
+async function photoFrom(form: FormData): Promise<Photo> {
+  const file = form.get("photo");
+  if (!(file instanceof File)) return { bytes: new Uint8Array(0), mediaType: "" };
+  return { bytes: new Uint8Array(await file.arrayBuffer()), mediaType: file.type };
+}
+
 /** The photo in, the estimate out. The photo stays in memory and goes only to the vision integration (Q3). */
 export async function estimatePhotoAction(form: FormData): Promise<EstimateActionResult> {
   const user = await requireEditableUser();
-  const file = form.get("photo");
-  const photo = file instanceof File ? { bytes: new Uint8Array(await file.arrayBuffer()), mediaType: file.type } : { bytes: new Uint8Array(0), mediaType: "" };
+  const photo = await photoFrom(form);
   const zone = (await getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
   const result = await estimatePhoto({ scans, vision: vision(), scansPerDay: env.SCANS_PER_DAY }, user.id, photo, new Date(), zone);
   if (result.ok) return result;
@@ -50,10 +55,12 @@ export async function estimatePhotoAction(form: FormData): Promise<EstimateActio
   return { ok: false, code: result.code, message: enCA.errors[result.code] };
 }
 
-/** A typed note the rules can't apply: the items and the note only go to the model. null: keep the note on its own. */
-export async function reestimateNoteAction(name: string, items: unknown, note: string): Promise<FoodValues[] | null> {
-  await requireEditableUser();
-  return reestimateWithNote(noteAi(), String(name), items, String(note));
+/** A typed note the rules can't apply: only the photo and the note go to the model. null: keep the note on its own. */
+export async function reestimateNoteAction(form: FormData): Promise<FoodValues[] | null> {
+  const user = await requireEditableUser();
+  const photo = await photoFrom(form);
+  const zone = (await getProfile(user.id))?.timezone ?? DEFAULT_TIMEZONE;
+  return reestimateWithNote({ scans, ai: noteAi(), scansPerDay: env.SCANS_PER_DAY }, user.id, photo, String(form.get("note") ?? ""), new Date(), zone);
 }
 
 /** Add to today from the estimate card. */

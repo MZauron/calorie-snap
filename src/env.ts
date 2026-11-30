@@ -15,10 +15,14 @@ const schema = z.object({
   /** Note re-estimates and meal ideas: `fake` or `live` (Anthropic). */
   AI_MODE: z.enum(["fake", "live"]).default("fake"),
   ANTHROPIC_API_KEY: optional,
-  /** Q8: the model that reads the photos (T12 chooses). */
+  /** Q8: the model that reads the photos (the owner chose Sonnet, claude-sonnet-5-5). */
   ANTHROPIC_MODEL: optional,
   /** Q8 default: photo estimates per person per day. */
   SCANS_PER_DAY: z.coerce.number().int().min(1).max(500).default(30),
+}).superRefine((e, ctx) => {
+  // Live mode without its key or model would fail every photo: refuse to start instead.
+  if (e.VISION_MODE !== "live" && e.AI_MODE !== "live") return;
+  for (const name of ["ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"] as const) if (!e[name]) ctx.addIssue({ code: "custom", path: [name], message: "needed in live mode" });
 });
 
 export type Env = z.infer<typeof schema>;

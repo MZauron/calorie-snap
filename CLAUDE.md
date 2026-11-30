@@ -37,7 +37,7 @@ supabase/                migrations/, seed.sql, tests/
 ```
 
 ## Commands (created by T01; keep this list in sync)
-`npm run dev` · `build` · `lint` · `typecheck` · `test` (vitest) · `test:watch` · `test:smoke` (Playwright)
+`npm run dev` · `build` · `lint` · `typecheck` · `test` (vitest) · `test:watch` · `test:smoke` (Playwright) · `compare:photos` (T12; checks the list, makes paid calls only with `-- --run`)
 `npm run db:start` (local Supabase) · `db:stop` · `db:reset` (local only) · `db:types` (regenerate `src/lib/db/types.ts`) · `test:db`
 Before every commit: `npm run lint && npm run typecheck && npm test`.
 
