@@ -1,5 +1,5 @@
 // Days: deficits, day status, the streak, week bars and "Last N full days" (CS-10, 12; Q13). Pure.
-import { FULL_DAYS_WINDOW, KCAL_PER_KG, roundGrams5, roundTo } from "./config";
+import { FULL_DAYS_WINDOW, INSTALL_HINT_DAYS, KCAL_PER_KG, roundGrams5, roundTo } from "./config";
 import { addDays } from "./time";
 import type { IsoDate } from "./types";
 
@@ -14,6 +14,9 @@ export const fatBurnedGrams = (deficitKcal: number) => roundGrams5(deficitKcal /
 
 /** CS-10: "Equals about N kg of fat lost": kcal ÷ 7,700, to 0.01 kg. */
 export const kgFromKcal = (kcal: number) => roundTo(kcal / KCAL_PER_KG, 0.01);
+
+/** T21: the "Add to Home Screen" tip shows once this many days have a meal (today counts). */
+export const installHintDue = (loggedDays: number) => loggedDays >= INSTALL_HINT_DAYS;
 
 export type DayStatus = "not_logged" | "under" | "over" | "too_low";
 

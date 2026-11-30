@@ -7,7 +7,7 @@
  */
 export function Toast({ children, action }: { children: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
       <div role="status" className="pointer-events-auto flex min-h-touch items-center gap-3 rounded-button bg-night px-4 text-[15px] font-medium text-white">
         <span>{children}</span>
         {action ? (

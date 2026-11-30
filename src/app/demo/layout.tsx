@@ -6,7 +6,7 @@ import { DemoBanner } from "@/components/DemoBanner";
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-36 pt-10">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-10">
         <DemoBanner />
         {children}
       </main>
